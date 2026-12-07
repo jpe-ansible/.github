@@ -34,6 +34,22 @@ Full architecture and how these fit the bigger picture:
 - [.agents](https://github.com/jpe-ansible/.agents): Organization-wide agent skills
 - [.github](https://github.com/jpe-ansible/.github): Organization profile
 - [ansible-ai-agents](https://github.com/jpe-ansible/ansible-ai-agents): Ansible collection for AI agent hosts
+- [ansible-collection-ai-apps](https://github.com/jpe-ansible/ansible-collection-ai-apps): Ansible collection for self-hosted AI application services (topics:
+  ansible, ansible-collection)
+- [ansible-collection-apps](https://github.com/jpe-ansible/ansible-collection-apps): Ansible collection for self-hosted collaboration and dashboard apps
+  (topics: ansible, ansible-collection)
+- [ansible-collection-ci](https://github.com/jpe-ansible/ansible-collection-ci): Ansible collection for CI runners, agent sandboxes and build caches (topics:
+  ansible, ansible-collection)
+- [ansible-collection-hermes](https://github.com/jpe-ansible/ansible-collection-hermes): Ansible collection for Hermes agent hosts and their egress policy
+  (topics: ansible, ansible-collection)
+- [ansible-collection-llm-router](https://github.com/jpe-ansible/ansible-collection-llm-router): Ansible collection for an LLM router and its cache (topics:
+  ansible, ansible-collection)
+- [ansible-collection-llm-serving](https://github.com/jpe-ansible/ansible-collection-llm-serving): Ansible collection for GPU and CPU model serving (topics:
+  ansible, ansible-collection)
+- [ansible-collection-observability](https://github.com/jpe-ansible/ansible-collection-observability): Ansible collection for metrics, logs and status
+  services (topics: ansible, ansible-collection)
+- [ansible-collection-platform](https://github.com/jpe-ansible/ansible-collection-platform): Ansible collection for base platform services (topics: ansible,
+  ansible-collection)
 - [ansible-nautobot](https://github.com/jpe-ansible/ansible-nautobot): Ansible collection for Nautobot: server, sync, pre-flight and drift roles.
 - [ansible-productivity-apps](https://github.com/jpe-ansible/ansible-productivity-apps): Ansible project for productivity apps (topics: ansible)
 - [ansible-secrets-management](https://github.com/jpe-ansible/ansible-secrets-management): Ansible collection for OpenBao and Authelia
