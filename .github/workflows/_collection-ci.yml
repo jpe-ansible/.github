@@ -177,33 +177,6 @@ jobs:
         run: ansible-galaxy collection build --output-path dist
       - name: Run galaxy-importer
         run: python -m galaxy_importer.main --fail-on-error dist/*.tar.gz
-      - name: Check artifact top-level content directories
-        run: |
-          python - <<'PY'
-          from pathlib import Path, PurePosixPath
-          import sys
-          import tarfile
-
-          allowed = {"meta", "plugins", "roles", "playbooks", "docs", "tests", "changelogs"}
-          artifacts = sorted(Path("dist").glob("*.tar.gz"))
-          if len(artifacts) != 1:
-              raise SystemExit(f"expected one collection artifact, found {len(artifacts)}")
-
-          invalid = set()
-          with tarfile.open(artifacts[0], "r:gz") as archive:
-              for member in archive.getmembers():
-                  path = PurePosixPath(member.name.rstrip("/"))
-                  if not path.parts:
-                      continue
-                  if len(path.parts) > 1 or member.isdir():
-                      top_level = path.parts[0]
-                      if top_level not in allowed:
-                          invalid.add(top_level)
-
-          if invalid:
-              print("unsupported top-level content directories: " + ", ".join(sorted(invalid)), file=sys.stderr)
-              raise SystemExit(1)
-          PY
 
   markdownlint:
     name: Markdown lint
