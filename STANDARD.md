@@ -159,7 +159,9 @@ organization rules, not deviations.
 
 ## When moving modules between collections
 
-[Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#when-moving-modules-between-collections)
+[Source][move]
+
+[move]: https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#when-moving-modules-between-collections
 
 - Collection source, changelogs, dependency metadata, and migration docs
   preserve compatibility, licensing, and contributor requirements during moves.
