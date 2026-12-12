@@ -41,3 +41,9 @@ operations, including synchronization, readiness, and drift tasks.
 | `ansible-ai-agents` | Ansible collection for AI agent hosts |
 | `ansible-nautobot` | Nautobot server, sync, pre-flight, and drift roles |
 | `.github` | Organization profile |
+
+## Collection standard
+
+Read [STANDARD.md](STANDARD.md) before changing any collection behavior or release workflow.
+These rules are deliberate and binding; never loosen them or treat deviations as precedent.
+Changing STANDARD.md requires the operator.
