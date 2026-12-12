@@ -236,16 +236,24 @@ jobs:
     steps:
       - name: Fail when a job fails or is cancelled
         if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
-        run: echo "collection CI failed: a job failed or was cancelled" >&2; exit 1
+        run: |
+          echo "collection CI failed: a job failed or was cancelled" >&2
+          exit 1
 
       - name: Fail when a required job is skipped
         if: ${{ needs.detect-tests.result == 'skipped' || needs.sanity.result == 'skipped' || needs.ansible-lint.result == 'skipped' || needs.changelog.result == 'skipped' || needs.build.result == 'skipped' || needs.markdownlint.result == 'skipped' || needs.zizmor.result == 'skipped' }}
-        run: echo "collection CI failed: a required job was skipped" >&2; exit 1
+        run: |
+          echo "collection CI failed: a required job was skipped" >&2
+          exit 1
 
       - name: Fail when unit tests are skipped despite being detected
         if: ${{ needs.units.result == 'skipped' && needs.detect-tests.outputs.unit_tests != 'false' }}
-        run: echo "collection CI failed: unit tests were detected but the job was skipped" >&2; exit 1
+        run: |
+          echo "collection CI failed: unit tests were detected but the job was skipped" >&2
+          exit 1
 
       - name: Fail when integration tests are skipped despite being detected
         if: ${{ needs.integration.result == 'skipped' && needs.detect-tests.outputs.integration_tests != 'false' }}
-        run: echo "collection CI failed: integration tests were detected but the job was skipped" >&2; exit 1
+        run: |
+          echo "collection CI failed: integration tests were detected but the job was skipped" >&2
+          exit 1
