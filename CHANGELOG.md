@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/jpe-ansible/.github/compare/v0.1.0...v0.2.0) (2026-12-12)
+
+
+### Features
+
+* **ci:** add the agent platform conformance workflow ([#49](https://github.com/jpe-ansible/.github/issues/49)) ([6cabf24](https://github.com/jpe-ansible/.github/commit/6cabf240553445752931c4626970829e38ab2477))
+
 ## 0.1.0 (2026-12-12)
 
 
