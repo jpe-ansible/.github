@@ -194,7 +194,7 @@ jobs:
       - name: Build collection
         run: ansible-galaxy collection build --output-path dist
       - name: Run galaxy-importer
-        run: python -m galaxy_importer.main dist/*.tar.gz
+        run: python -m galaxy_importer.main --fail-on-error dist/*.tar.gz
       - name: Check artifact top-level content directories
         run: |
           python - <<'PY'
