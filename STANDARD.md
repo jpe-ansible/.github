@@ -12,9 +12,7 @@ summarizes how jpe-ansible applies them.
 jpe-ansible uses trunk on main only: no develop, release/*, or hotfix/*
 branches. Pull requests use squash merge only. Commits are signed, history is
 linear, required checks are strict, and ruleset bypass is disabled. These are
-organization rules, not deviations. The organization's settings-as-code
-repository declares and enforces them through organization rulesets and
-repository settings.
+organization rules, not deviations.
 
 ## Keeping informed
 
@@ -29,16 +27,14 @@ repository settings.
 
 - Collection READMEs welcome participation, link Get Help, and name the Forum
   tag and group; collection files are checked in review.
-- GitHub Discussions are disabled unless currently used; tofu-github manages
-  repository settings.
-- Forum tag and group setup is pending operator action; see the deviation.
+- GitHub Discussions are disabled unless currently used.
+- The public Forum tag and group are absent; see the deviation.
 
 ## Collection infrastructure
 
 [Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#collection-infrastructure)
 
-- Public repos accept outside reports through free GitHub Issues; tofu-github
-  manages settings. Agent work goes to the private task tracker; see deviation.
+- Public repos accept outside reports through free GitHub Issues.
 - Each collection provides a compatible Code of Conduct and links it from its
   README or root Code of Conduct file.
 - Collection files and shared CI govern Galaxy artifacts, licenses, and package
@@ -97,8 +93,8 @@ repository settings.
   removing content or changing existing behavior.
 - Removals, behavior breaks, and dropped Python support require a major release;
   changelogs and release approval enforce this.
-- Collections stay 0.x until the operator decides on a major release; agents
-  never cut a major release. See deviation.
+- Collections stay 0.x; a major release requires operator approval, and agents
+  never cut one. See deviation.
 
 ## Naming
 
@@ -146,8 +142,7 @@ repository settings.
 
 [Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#branch-name-and-configuration)
 
-- The organization policy above applies stronger protection on main;
-  tofu-github declares the rules.
+- Main has stronger protection under the organization policy.
 - Rulesets require linear history, strict checks, squash merge, signed commits,
   and no bypass.
 
@@ -156,7 +151,7 @@ repository settings.
 [Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#ci-testing)
 
 - Collection CI is a thin caller of this repo's shared
-  .github/workflows/_collection-ci.yml workflow, added in a separate PR; it
+  .github/workflows/_collection-ci.yml workflow; it
   tests supported ansible-core versions, Python, and sanity rules.
 - The shared workflow covers PR, release, devel or milestone, and scheduled
   runs; rulesets require checks before merge.
@@ -197,7 +192,7 @@ repository settings.
 
 ### DEVIATION — Galaxy release version
 
-Collections stay on 0.x until the operator decides on a major release. Agents
+Collections stay on 0.x. A major release requires operator approval; agents
 never cut a major release. Requirement:
 [req](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#collection-infrastructure).
 
@@ -209,16 +204,15 @@ release tag. Older v0.1.x-style tags remain because history is never rewritten.
 Requirement:
 [req](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#repository-management).
 
-### DEVIATION — Issue tracker use
+### DEVIATION — Issue reporting
 
 Issues stay enabled on public repos so outside users can report problems.
-Agents never file their work there; agent tasks and follow-ups go to the private
-task tracker. Requirement:
+Agents never file their work in public issues. Requirement:
 [req](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#collection-infrastructure).
 
 ### DEVIATION — Forum tag and group
 
-The public Forum tag and group are pending until the operator creates them.
+The public Forum tag and group are absent.
 Requirement:
 [req](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#communication-requirements).
 
