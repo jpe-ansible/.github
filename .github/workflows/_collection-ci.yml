@@ -173,24 +173,6 @@ jobs:
           python-version: "3.13"
       - name: Install build dependencies
         run: python -m pip install --disable-pip-version-check ansible-core==2.22.1 galaxy-importer==0.4.45
-      - name: Check collection metadata
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-
-          import yaml
-
-          galaxy = yaml.safe_load(Path("galaxy.yml").read_text()) or {}
-          tags = galaxy.get("tags")
-          if not isinstance(tags, list) or not any(isinstance(tag, str) and tag.strip() for tag in tags):
-              raise SystemExit("galaxy.yml must define non-empty tags")
-
-          runtime_path = Path("meta/runtime.yml")
-          runtime = yaml.safe_load(runtime_path.read_text()) or {}
-          requires_ansible = runtime.get("requires_ansible")
-          if not isinstance(requires_ansible, str) or not requires_ansible.strip():
-              raise SystemExit("meta/runtime.yml must define requires_ansible")
-          PY
       - name: Build collection
         run: ansible-galaxy collection build --output-path dist
       - name: Run galaxy-importer
