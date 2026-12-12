@@ -74,6 +74,7 @@ jobs:
       - name: Run ansible-test sanity --docker
         uses: ansible-community/ansible-test-gh-action@6ded727edb598e670ac056a8e680ca4050bac0a3 # v1.18.0
         with:
+          collection-root: ${{ inputs.collection_path }}
           testing-type: sanity
           ansible-core-version: ${{ matrix.ansible-core-version }}
 
@@ -95,6 +96,7 @@ jobs:
       - name: Run ansible-test units --docker
         uses: ansible-community/ansible-test-gh-action@6ded727edb598e670ac056a8e680ca4050bac0a3 # v1.18.0
         with:
+          collection-root: ${{ inputs.collection_path }}
           testing-type: units
           ansible-core-version: ${{ fromJSON(inputs.ansible_core_versions)[0] }}
 
@@ -117,6 +119,7 @@ jobs:
         if: ${{ inputs.integration_tests }}
         uses: ansible-community/ansible-test-gh-action@6ded727edb598e670ac056a8e680ca4050bac0a3 # v1.18.0
         with:
+          collection-root: ${{ inputs.collection_path }}
           testing-type: integration
           ansible-core-version: ${{ fromJSON(inputs.ansible_core_versions)[0] }}
 
