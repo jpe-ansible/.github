@@ -12,8 +12,9 @@ summarizes how jpe-ansible applies them.
 jpe-ansible uses trunk on main only: no develop, release/*, or hotfix/*
 branches. Pull requests use squash merge only. Commits are signed, history is
 linear, required checks are strict, and ruleset bypass is disabled. These are
-organization rules, not deviations. JacobPEvans/tofu-github declares and
-enforces them through organization rulesets and repository settings.
+organization rules, not deviations. The organization's settings-as-code
+repository declares and enforces them through organization rulesets and
+repository settings.
 
 ## Keeping informed
 
@@ -163,7 +164,7 @@ enforces them through organization rulesets and repository settings.
 
 ## When moving modules between collections
 
-[s](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#when-moving-modules-between-collections)
+[Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#when-moving-modules-between-collections)
 
 - Collection source, changelogs, dependency metadata, and migration docs
   preserve compatibility, licensing, and contributor requirements during moves.
