@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0 (2026-12-12)
+
+
+### Features
+
+* **ci:** add the shared collection CI workflow ([#46](https://github.com/jpe-ansible/.github/issues/46)) ([ad5bf84](https://github.com/jpe-ansible/.github/commit/ad5bf84341bb7cadccbd66c8d904df470faed6b5))
+* **workflows:** add the disclosure and main source gate workflows for organization rulesets ([9f8fe85](https://github.com/jpe-ansible/.github/commit/9f8fe8573331d985a0c0791a7cb01ce4d743157c))
+* **workflows:** add the disclosure and main source gate workflows for organization rulesets ([#17](https://github.com/jpe-ansible/.github/issues/17)) ([5bd59b0](https://github.com/jpe-ansible/.github/commit/5bd59b08137824a118b2b26cbac9db59d39de070))
+* **workflows:** add the OpenHands review required-workflow caller ([#31](https://github.com/jpe-ansible/.github/issues/31)) ([6fc751a](https://github.com/jpe-ansible/.github/commit/6fc751ae7c0677cb02bfeb73e14fbb9a59e38fb0))
