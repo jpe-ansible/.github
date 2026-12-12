@@ -104,7 +104,7 @@ enforces them through organization rulesets and repository settings.
 [Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#collection-naming)
 
 - Use compact namespace.collection names; information and facts modules use
-  _info or _facts naming and behavior.
+  `_info` or `_facts` naming and behavior.
 - Collection files and docs implement naming; shared CI checks applicable
   sanity rules.
 
@@ -173,7 +173,7 @@ enforces them through organization rulesets and repository settings.
 [Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#development-conventions)
 
 - Module code and tests implement Ansible conventions, idempotency, check_mode,
-  and dedicated _info or _facts query modules.
+  and dedicated `_info` or `_facts` query modules.
 - Shared CI checks applicable sanity and module tests.
 
 ## Collection dependencies
