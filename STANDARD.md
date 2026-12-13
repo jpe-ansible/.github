@@ -16,7 +16,7 @@ checks all pass. Pull requests use squash merge only. Commits are signed,
 history is linear, and ruleset bypass is disabled. These are organization
 rules, not deviations.
 
-[Collection branch name and configuration requirement](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#branch-name-and-configuration)
+[Collection branch name and configuration requirement][req-branch]
 
 ## Keeping informed
 
@@ -250,3 +250,5 @@ Requirement:
 Each collection keeps CI as a thin caller of this repo's shared
 .github/workflows/_collection-ci.yml@v0 workflow. Never copy workflow logic
 into a collection repo. Shared values are parameters, not repeated literals.
+
+[req-branch]: https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#branch-name-and-configuration

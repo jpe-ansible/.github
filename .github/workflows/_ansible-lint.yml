@@ -21,7 +21,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
   ansible-lint:
@@ -31,6 +30,8 @@ jobs:
     # pr-policy: timeout-exception ansible-lint with Galaxy installs can exceed 5 minutes
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       # The Galaxy steps below call ansible-galaxy, which a self-hosted runner
       # may not have. Install Ansible first from the caller's pinned requirements
