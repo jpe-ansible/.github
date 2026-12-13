@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/jpe-ansible/.github/compare/v0.2.0...v0.3.0) (2026-12-13)
+
+
+### Features
+
+* **ci:** define every Ansible CI job in jpe-ansible/.github ([#52](https://github.com/jpe-ansible/.github/issues/52)) ([f4381d5](https://github.com/jpe-ansible/.github/commit/f4381d50c83907ffc4b58d7b1cf1dc6d6f66a166))
+
 ## [0.2.0](https://github.com/jpe-ansible/.github/compare/v0.1.0...v0.2.0) (2026-12-12)
 
 
