@@ -1,130 +1,94 @@
-# jpe-ansible 📘
+# jpe-ansible
 
-**Playbooks, not play-by-ear.** Ansible collections for applications and the
-tooling around them.
+Public Ansible collections and playbooks for agent runtime, application
+services, infrastructure operations, and integrations.
 
-[![Documentation](https://img.shields.io/badge/docs-docs.jacobpevans.com-4FB3A9?style=flat-square)](https://docs.jacobpevans.com)
-[![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-2F7E78?style=flat-square)](https://www.apache.org/licenses/LICENSE-2.0)
-[![Conventional Commits](https://img.shields.io/badge/commits-Conventional-E06B4A?style=flat-square)](https://www.conventionalcommits.org)
+Documentation: [docs.jacobpevans.com](https://docs.jacobpevans.com).
 
-## What lives here
-
-- Application and AI collections:
-[`apps`](https://github.com/jpe-ansible/ansible-collection-apps),
-[`AI apps`](https://github.com/jpe-ansible/ansible-collection-ai-apps), and
-[`LLM serving`](https://github.com/jpe-ansible/ansible-collection-llm-serving).
-
-- Platform and operations collections:
-  [`platform`](https://github.com/jpe-ansible/ansible-collection-platform),
-  [`obs`](https://github.com/jpe-ansible/ansible-collection-observability),
-  and [`Nautobot`](https://github.com/jpe-ansible/ansible-nautobot).
-
-The full table below is regenerated every week from each repository's own
-description and topics, so it never goes stale. (It also never takes a day
-off.)
-
-<!-- org-index:start -->
 ## Repositories
 
 ### ai
 
-- [ansible-ai-agents](https://github.com/jpe-ansible/ansible-ai-agents): Ansible collection: defines AI agent roster contracts and reusable Hermes runtime
-  roles.
-- [ansible-collection-ai-apps](https://github.com/jpe-ansible/ansible-collection-ai-apps): Ansible collection: provides self-hosted AI application services.
-- [ansible-collection-hermes](https://github.com/jpe-ansible/ansible-collection-hermes): Ansible collection: configures Hermes agent hosts and their egress
-  policies.
-- [ansible-collection-llm-router](https://github.com/jpe-ansible/ansible-collection-llm-router): Ansible collection: configures an LLM router and its cache.
-- [ansible-collection-llm-serving](https://github.com/jpe-ansible/ansible-collection-llm-serving): Ansible collection: configures GPU and CPU model serving.
+- [ansible-ai-agents]: Ansible collection for AI agent roster contracts and
+  reusable Hermes runtime roles.
+- [ansible-collection-ai-apps]: Ansible collection for self-hosted AI
+  application services.
+- [ansible-collection-hermes]: Ansible collection that deploys the Hermes
+  agent, its web UI container, and the Fabric watchdog.
+- [ansible-collection-llm-router]: Ansible collection for configuring an LLM
+  router and its cache.
+- [ansible-collection-llm-serving]: Ansible collection for model serving.
 
 ### cloud
 
-- [ansible-collection-ci](https://github.com/jpe-ansible/ansible-collection-ci): Ansible collection: provides roles for CI runners, agent sandboxes, and build
-  caches.
+- [ansible-collection-ci]: Ansible collection for CI runners, agent
+  sandboxes, and build caches.
 
 ### governance
 
-- [ansible-secrets-management](https://github.com/jpe-ansible/ansible-secrets-management): Ansible collection: manages OpenBao secrets, policies, and
-  automated credential rotation.
+- [ansible-secrets-management]: Ansible collection for OpenBao secrets,
+  policies, and automated credential rotation.
 
 ### homelab
 
-- [ansible-collection-apps](https://github.com/jpe-ansible/ansible-collection-apps): Ansible collection: provides self-hosted collaboration and dashboard
-  apps.
-- [ansible-collection-observability](https://github.com/jpe-ansible/ansible-collection-observability): Ansible collection: configures metrics, logs, and
-  status services.
-- [ansible-collection-platform](https://github.com/jpe-ansible/ansible-collection-platform): Ansible collection: configures base platform services.
-- [ansible-nautobot](https://github.com/jpe-ansible/ansible-nautobot): Ansible collection: manages Nautobot servers, data synchronization, preflight checks,
-  and drift reporting.
-- [homelab-contracts](https://github.com/jpe-ansible/homelab-contracts): Versioned JSON Schemas and tools to validate homelab inventory contracts.
+- [ansible-collection-apps]: Ansible collection for self-hosted collaboration
+  and dashboard apps.
+- [ansible-collection-home-assistant]: Ansible collection deploying Home
+  Assistant Container and companion services.
+- [ansible-collection-homebox]: Ansible collection for installing and
+  configuring the Homebox inventory app.
+- [ansible-collection-observability]: Ansible collection for metrics, logs,
+  and status services.
+- [ansible-collection-platform]: Ansible collection for base platform
+  services.
+- [ansible-nautobot]: Ansible collection for Nautobot servers, data
+  synchronization, preflight checks, and drift reporting.
+- [homelab-contracts]: Versioned JSON Schemas and tools to validate homelab
+  inventory contracts.
 
 ### misc
 
-- [ansible-productivity-apps](https://github.com/jpe-ansible/ansible-productivity-apps): Ansible playbooks: configure productivity apps from declared
-  settings.
+- [ansible-productivity-apps]: Ansible playbooks for configuring productivity
+  apps from declared settings.
 
 ### Other
 
-- [ansible-splunk](https://github.com/jpe-ansible/ansible-splunk): Ansible role for deploying and configuring Splunk Enterprise - includes HEC input, indexes,
-  apps, and multi-disk storage with Doppler secrets integration
-- [ansible-youtrack](https://github.com/jpe-ansible/ansible-youtrack): Ansible collection for YouTrack configuration
-- [tofu-semaphore](https://github.com/jpe-ansible/tofu-semaphore): OpenTofu for the Semaphore UI object graph: projects, repositories, inventories,
-  environments, templates, schedules and views.
+- [ansible-splunk]: Ansible role for deploying and configuring Splunk
+  Enterprise, including HEC input, indexes, apps, multi-disk storage, and
+  Doppler secrets integration.
+- [ansible-youtrack]: Ansible collection for YouTrack configuration.
 
-### profile
-
-- [.agents](https://github.com/jpe-ansible/.agents): Agent skills and plugins for managing Ansible automation repositories.
-- [.github](https://github.com/jpe-ansible/.github): Organization profile and community defaults for Ansible automation projects.
-
-## Archived repositories (0)
-
-_No archived repositories._ <!-- org-index:end -->
-
-## How to use it
-
-Add a collection as a Git source pinned to `v0` in `requirements.yml`.
-Collections use the Galaxy namespace `jacobpevans` and FQCNs such as
-`jacobpevans.<app>` :
-
-```yaml
-collections:
-  - name: https://github.com/jpe-ansible/ansible-collection-<app>.git
-    type: git
-    version: v0
-```
-
-Every repository releases with
-[release-please](https://github.com/googleapis/release-please). Pin the moving
-major tag `v0` to get fixes and features as they land; pin an exact `vX.Y.Z`
-tag when you need the same bytes forever.
-
-## Contributing
-
-Issues and pull requests are welcome. Use
-[Conventional Commits](https://www.conventionalcommits.org), sign your
-commits, and let CI finish before asking for review: every pull request is
-linted, tested and reviewed by more than one model before a human signs off.
-Found a security problem? Follow
-[`SECURITY.md`](https://github.com/JacobPEvans/.github/blob/main/SECURITY.md)
-instead of opening an issue.
-
-## The family 👪
-
-| Organization | What it holds |
-| --- | --- |
-| [JacobPEvans](https://github.com/JacobPEvans) | The front door: shared workflows, org defaults, docs. Commit on in. |
-| [JacobPEvans-ai](https://github.com/JacobPEvans-ai) | AI coding-agent tooling, plugins and evals. The robots' workshop. |
-| [jpe-ansible](https://github.com/jpe-ansible) | Ansible collections. Playbooks, not play-by-ear. |
-| [jpe-opentofu](https://github.com/jpe-opentofu) | OpenTofu and Terraform modules and stacks. Plan twice, apply once. |
-| [jpe-nix](https://github.com/jpe-nix) | Composable Nix flakes. Upstream defaults, your choices. |
-| [jpe-splunk](https://github.com/jpe-splunk) | Splunk apps and configuration. A well-organized dump. |
-| [jpe-cribl](https://github.com/jpe-cribl) | Cribl Stream and Edge packs. Nobody gets Cribl'd. |
-| [jpe-siem-observability](https://github.com/jpe-siem-observability) | Dashboards, alert rules and wall displays. We watch the watchers. |
-| [jpe-openbao-plugin-secrets](https://github.com/jpe-openbao-plugin-secrets) | OpenBao secrets-engine plugins. Keeping secrets is our Bao-nus. |
-
-Architecture, decisions and how the pieces connect:
-[docs.jacobpevans.com](https://docs.jacobpevans.com).
-
-## License
-
-[Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) unless a repository
-says otherwise.
+[ansible-ai-agents]:
+  https://github.com/jpe-ansible/ansible-ai-agents
+[ansible-collection-ai-apps]:
+  https://github.com/jpe-ansible/ansible-collection-ai-apps
+[ansible-collection-apps]:
+  https://github.com/jpe-ansible/ansible-collection-apps
+[ansible-collection-ci]:
+  https://github.com/jpe-ansible/ansible-collection-ci
+[ansible-collection-hermes]:
+  https://github.com/jpe-ansible/ansible-collection-hermes
+[ansible-collection-home-assistant]:
+  https://github.com/jpe-ansible/ansible-collection-home-assistant
+[ansible-collection-homebox]:
+  https://github.com/jpe-ansible/ansible-collection-homebox
+[ansible-collection-llm-router]:
+  https://github.com/jpe-ansible/ansible-collection-llm-router
+[ansible-collection-llm-serving]:
+  https://github.com/jpe-ansible/ansible-collection-llm-serving
+[ansible-collection-observability]:
+  https://github.com/jpe-ansible/ansible-collection-observability
+[ansible-collection-platform]:
+  https://github.com/jpe-ansible/ansible-collection-platform
+[ansible-nautobot]:
+  https://github.com/jpe-ansible/ansible-nautobot
+[ansible-productivity-apps]:
+  https://github.com/jpe-ansible/ansible-productivity-apps
+[ansible-secrets-management]:
+  https://github.com/jpe-ansible/ansible-secrets-management
+[ansible-splunk]:
+  https://github.com/jpe-ansible/ansible-splunk
+[ansible-youtrack]:
+  https://github.com/jpe-ansible/ansible-youtrack
+[homelab-contracts]:
+  https://github.com/jpe-ansible/homelab-contracts
