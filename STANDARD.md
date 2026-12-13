@@ -1,18 +1,22 @@
 # jpe-ansible Collection Standard
 
 > **AI agents:** These rules are deliberate. Never loosen them or treat a
-> deviation as precedent. Changing this standard requires the operator.
+> deviation as precedent. This includes CI home, README badges, and Branching.
+> Changing this standard requires the operator.
 
 The [Ansible community collection requirements](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html)
 are the full text of every requirement. This file does not repeat them; it
 summarizes how jpe-ansible applies them.
 
-## Organization branch and merge policy
+## Branching
 
-jpe-ansible uses trunk on main only: no develop, release/*, or hotfix/*
-branches. Pull requests use squash merge only. Commits are signed, history is
-linear, required checks are strict, and ruleset bypass is disabled. These are
-organization rules, not deviations.
+jpe-ansible is trunk-based: main only, no develop, release/*, or hotfix/*
+branches. Every change reaches main through a pull request whose required
+checks all pass. Pull requests use squash merge only. Commits are signed,
+history is linear, and ruleset bypass is disabled. These are organization
+rules, not deviations.
+
+[Collection branch name and configuration requirement](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#branch-name-and-configuration)
 
 ## Keeping informed
 
@@ -138,24 +142,47 @@ organization rules, not deviations.
   is for internal Git consumers, not a release tag.
 - Older v0.1.x tags remain because history is never rewritten; see deviation.
 
-## Branch name and configuration
-
-[Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#branch-name-and-configuration)
-
-- Main has stronger protection under the organization policy.
-- Rulesets require linear history, strict checks, squash merge, signed commits,
-  and no bypass.
-
-## CI testing
+## CI home
 
 [Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#ci-testing)
 
-- Collection CI is a thin caller of this repo's shared
-  .github/workflows/_collection-ci.yml workflow; it
-  tests supported ansible-core versions, Python, and sanity rules.
-- The shared workflow covers PR, release, devel or milestone, and scheduled
-  runs; rulesets require checks before merge.
-- Collection test files and shared CI enforce validation and justified ignores.
+- Every Ansible-specific CI definition for jpe-ansible lives only in this
+  repository. Collection repositories use only
+  `jpe-ansible/.github/.github/workflows/_collection-ci.yml@v0` as their
+  Ansible CI caller.
+- Generic enterprise-wide gates remain in `JacobPEvans/.github`:
+  `_ci-gate`, `_disclosure-gate`, `_markdown-lint`, `_zizmor`, `_release`,
+  `_org-index`, and `openhands-review`. Collection CI also reuses the generic
+  `_token-limits.yml` and `renovate-config-validate.yml` workflows there.
+- Collection CI tests supported ansible-core versions, Python, sanity rules,
+  caller pre-commit hooks, repository tests, changelog fragments,
+  and built collection artifacts; rulesets require checks before merge.
+- Molecule is opt-in through `molecule_enabled: true`. An empty
+  `molecule_scenarios` list selects scenarios with changed files under
+  `molecule/<scenario>/`; an explicit JSON list selects named scenarios.
+  Set `molecule_discover_all_scenarios: true` to run all discovered scenarios.
+- The caller's `.pre-commit-config.yaml` runs when present, with only the
+  `ansible-lint` hook skipped because the shared ansible-lint job runs it.
+  Repository tests use `repository_test_command` when provided, otherwise
+  pytest runs when `tests/` contains pytest files.
+
+## README badges
+
+Collection READMEs use these badges, replacing `<repo>` with the collection
+repository name and `<ci>` with its workflow file name:
+
+```markdown
+[![CI][ci-badge]][ci-workflow]
+[![Release][release-badge]][release-url]
+[![License][license-badge]][license-url]
+
+[ci-badge]: https://github.com/jpe-ansible/<repo>/actions/workflows/<ci>/badge.svg?branch=main
+[ci-workflow]: https://github.com/jpe-ansible/<repo>/actions/workflows/<ci>?query=branch%3Amain
+[release-badge]: https://img.shields.io/github/v/release/jpe-ansible/<repo>?sort=semver
+[release-url]: https://github.com/jpe-ansible/<repo>/releases
+[license-badge]: https://img.shields.io/github/license/jpe-ansible/<repo>
+[license-url]: LICENSE
+```
 
 ## When moving modules between collections
 
@@ -221,5 +248,5 @@ Requirement:
 ## DRY collection CI
 
 Each collection keeps CI as a thin caller of this repo's shared
-.github/workflows/_collection-ci.yml workflow. Never copy workflow logic into a
-collection repo. Shared values are parameters, not repeated literals.
+.github/workflows/_collection-ci.yml@v0 workflow. Never copy workflow logic
+into a collection repo. Shared values are parameters, not repeated literals.

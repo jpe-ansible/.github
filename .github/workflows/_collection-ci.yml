@@ -16,6 +16,50 @@ on:
         description: Run integration tests when tests/integration exists.
         type: boolean
         default: true
+      molecule_enabled:
+        description: Run Molecule tests when explicitly requested by the collection caller.
+        type: boolean
+        default: false
+      molecule_scenarios:
+        description: JSON array of explicit Molecule scenario names; an empty array selects changed scenarios.
+        type: string
+        default: "[]"
+      molecule_discover_all_scenarios:
+        description: Discover and run every Molecule scenario when no explicit scenarios were supplied.
+        type: boolean
+        default: false
+      molecule_roles_path:
+        description: Optional caller-repository-relative Ansible roles path for Molecule.
+        type: string
+        default: ""
+      molecule_python_version:
+        description: Python version used by the Molecule workflow.
+        type: string
+        default: "3.14"
+      molecule_python_install_mode:
+        description: Install Molecule dependencies with uv_packages or pip_requirements.
+        type: string
+        default: uv_packages
+      molecule_requirements_files:
+        description: JSON array of caller requirements files for pip_requirements mode.
+        type: string
+        default: "[]"
+      molecule_timeout_minutes:
+        description: Base Molecule scenario timeout in minutes.
+        type: number
+        default: 360
+      molecule_pull_request_timeout_minutes:
+        description: Molecule scenario timeout in minutes for pull requests.
+        type: number
+        default: 25
+      molecule_docker_timeout_seconds:
+        description: Docker API timeout in seconds; zero leaves the timeout unset.
+        type: number
+        default: 0
+      repository_test_command:
+        description: Optional caller test command; defaults to pytest when tests/ contains pytest files.
+        type: string
+        default: ""
 
 concurrency:
   group: collection-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -25,6 +69,15 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect Ansible changes
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/_ansible-changes.yml
+    with:
+      full_suite: true
+
   detect-tests:
     name: Detect test directories
     runs-on: ubuntu-24.04
@@ -125,14 +178,106 @@ jobs:
 
   ansible-lint:
     name: ansible-lint --profile production
+    needs: changes
+    if: ${{ needs.changes.outputs.ansible == 'true' }}
     permissions:
       contents: read
       pull-requests: read
-    uses: JacobPEvans/.github/.github/workflows/_ansible-ci.yml@v1
+    uses: ./.github/workflows/_ansible-lint.yml
     with:
-      full_suite: true
       lint_args: --profile production ${{ inputs.collection_path }}
-      molecule: false
+
+  molecule:
+    name: Molecule
+    needs: changes
+    if: ${{ inputs.molecule_enabled }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_molecule.yml
+    with:
+      scenarios: ${{ inputs.molecule_scenarios != '[]' && inputs.molecule_scenarios || needs.changes.outputs.molecule_scenarios }}
+      full_suite: ${{ inputs.molecule_discover_all_scenarios && inputs.molecule_scenarios == '[]' }}
+      scenario_discovery: ${{ inputs.molecule_discover_all_scenarios && inputs.molecule_scenarios == '[]' && 'directories' || 'caller_supplied' }}
+      molecule_roles_path: ${{ inputs.molecule_roles_path }}
+      python_version: ${{ inputs.molecule_python_version }}
+      python_install_mode: ${{ inputs.molecule_python_install_mode }}
+      requirements_files: ${{ inputs.molecule_requirements_files }}
+      timeout_minutes: ${{ inputs.molecule_timeout_minutes }}
+      pull_request_timeout_minutes: ${{ inputs.molecule_pull_request_timeout_minutes }}
+      docker_timeout_seconds: ${{ inputs.molecule_docker_timeout_seconds }}
+
+  precommit:
+    name: Caller pre-commit hooks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        if: ${{ hashFiles('.pre-commit-config.yaml') != '' }}
+        with:
+          python-version: "3.13"
+      - name: Install pre-commit
+        if: ${{ hashFiles('.pre-commit-config.yaml') != '' }}
+        run: python -m pip install --disable-pip-version-check pre-commit
+      - name: Run caller pre-commit hooks
+        if: ${{ hashFiles('.pre-commit-config.yaml') != '' }}
+        env:
+          SKIP: ansible-lint
+        run: pre-commit run --all-files --show-diff-on-failure
+      - name: Note when no pre-commit config exists
+        if: ${{ hashFiles('.pre-commit-config.yaml') == '' }}
+        run: echo "::notice::no .pre-commit-config.yaml, no caller pre-commit hooks to run"
+
+  repository-tests:
+    name: Caller repository tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 10 || 30 }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Run caller test command
+        if: ${{ inputs.repository_test_command != '' }}
+        env:
+          TEST_COMMAND: ${{ inputs.repository_test_command }}
+        run: bash -euo pipefail -c "$TEST_COMMAND"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        if: ${{ inputs.repository_test_command == '' && hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') != '' }}
+        with:
+          python-version: "3.13"
+      - name: Install pytest
+        if: ${{ inputs.repository_test_command == '' && hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') != '' }}
+        run: python -m pip install --disable-pip-version-check pytest
+      - name: Run pytest
+        if: ${{ inputs.repository_test_command == '' && hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') != '' }}
+        run: python -m pytest
+      - name: Note when no repository test suite exists
+        if: ${{ inputs.repository_test_command == '' && hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') == '' }}
+        run: echo "::notice::no repository test command or pytest files under tests/"
+
+  token-limits:
+    name: Token Limits
+    needs: changes
+    if: ${{ needs.changes.outputs.ansible == 'true' }}
+    permissions:
+      contents: read
+    uses: JacobPEvans/.github/.github/workflows/_token-limits.yml@v1
+
+  renovate_config:
+    name: Renovate Config Validate
+    needs: changes
+    if: ${{ needs.changes.outputs.renovate_config_present == 'true' && needs.changes.outputs.renovate_config == 'true' }}
+    permissions:
+      contents: read
+    uses: JacobPEvans/.github/.github/workflows/renovate-config-validate.yml@v1
+    with:
+      config_file: renovate.json
 
   changelog:
     name: antsibull-changelog lint
@@ -193,11 +338,17 @@ jobs:
   collection-ci:
     name: collection-ci
     needs:
+      - changes
       - detect-tests
       - sanity
       - units
       - integration
       - ansible-lint
+      - molecule
+      - precommit
+      - repository-tests
+      - token-limits
+      - renovate_config
       - changelog
       - build
       - markdownlint
@@ -214,7 +365,15 @@ jobs:
           exit 1
 
       - name: Fail when a required job is skipped
-        if: ${{ needs.detect-tests.result == 'skipped' || needs.sanity.result == 'skipped' || needs.ansible-lint.result == 'skipped' || needs.changelog.result == 'skipped' || needs.build.result == 'skipped' || needs.markdownlint.result == 'skipped' || needs.zizmor.result == 'skipped' }}
+        if: >-
+          ${{ needs.changes.result == 'skipped'
+          || needs.detect-tests.result == 'skipped'
+          || needs.sanity.result == 'skipped'
+          || needs.ansible-lint.result == 'skipped'
+          || needs.changelog.result == 'skipped'
+          || needs.build.result == 'skipped'
+          || needs.markdownlint.result == 'skipped'
+          || needs.zizmor.result == 'skipped' }}
         run: |
           echo "collection CI failed: a required job was skipped" >&2
           exit 1

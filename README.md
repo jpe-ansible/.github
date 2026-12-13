@@ -9,7 +9,7 @@ Collection repositories call the shared collection workflow:
 ```yaml
 jobs:
   collection-ci:
-    uses: jpe-ansible/.github/.github/workflows/_collection-ci.yml@main
+    uses: jpe-ansible/.github/.github/workflows/_collection-ci.yml@v0
 ```
 
 Agent-platform conformance callers use the shared workflow:
