@@ -1,0 +1,122 @@
+# Shared Ansible relevance detection for collection CI.
+---
+name: _ansible-changes
+
+on:
+  workflow_call:
+    inputs:
+      full_suite:
+        description: Ignore path relevance gates when selected by the caller.
+        type: boolean
+        default: false
+      runner_label:
+        description: Runner label for this quick change-detection job.
+        type: string
+        default: ubuntu-24.04
+    outputs:
+      ansible:
+        description: Whether Ansible-relevant files changed or the full suite was requested.
+        value: ${{ jobs.changes.outputs.ansible }}
+      renovate_config:
+        description: Whether the caller's Renovate config changed or the full suite was requested.
+        value: ${{ jobs.changes.outputs.renovate_config }}
+      renovate_config_present:
+        description: Whether the caller has a renovate.json to validate.
+        value: ${{ jobs.changes.outputs.renovate_config_present }}
+      molecule_scenarios:
+        description: JSON array of Molecule scenario names with changed files.
+        value: ${{ jobs.changes.outputs.molecule_scenarios }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  changes:
+    name: Detect Changes
+    runs-on: ${{ (!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) && inputs.runner_label || 'ubuntu-24.04' }}
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 5 || 30 }}
+    outputs:
+      ansible: >-
+        ${{ inputs.full_suite
+            || (steps.filter.outputs.ansible == 'true'
+            && steps.nondocs.outputs.match == 'true')
+            || (github.event_name == 'push'
+            && github.ref == 'refs/heads/main') }}
+      renovate_config: ${{ inputs.full_suite || steps.filter.outputs.renovate_config == 'true' }}
+      renovate_config_present: ${{ steps.renovate-config-file.outputs.present }}
+      molecule_scenarios: ${{ steps.molecule-scenarios.outputs.scenarios }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          # Push needs `before` locally; checkout authenticates the clone, later fetches do not.
+          fetch-depth: ${{ github.event_name == 'push' && '0' || '1' }}
+      - name: Detect whether a Renovate config exists
+        id: renovate-config-file
+        if: ${{ hashFiles('renovate.json') != '' }}
+        run: echo "present=true" >> "$GITHUB_OUTPUT"
+      - name: Require a previous commit for focused branch pushes
+        if: >-
+          ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' &&
+          github.event.before == '0000000000000000000000000000000000000000' }}
+        run: |
+          echo "Cannot classify a first push without a previous commit." >&2
+          exit 1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
+        id: filter
+        with:
+          base: ${{ github.event_name == 'push' && github.event.before || '' }}
+          list-files: json
+          filters: |
+            ansible:
+              - '**.yml'
+              - '**.yaml'
+              - '**.j2'
+              - 'roles/**'
+              - 'playbooks/**'
+              - 'inventory/**'
+              - 'molecule/**'
+              - '.ansible-lint'
+              - '.yamllint'
+              - 'requirements.yml'
+              # Tests and helper scripts also gate Ansible lint and must match
+              # this filter so their changes cannot skip those checks.
+              - 'tests/**'
+              - 'scripts/**'
+            renovate_config:
+              - 'renovate.json'
+            molecule_scenarios:
+              - 'molecule/**'
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
+        id: nondocs
+        with:
+          base: ${{ github.event_name == 'push' && github.event.before || '' }}
+          predicate-quantifier: every
+          filters: |
+            match:
+              - '**'
+              - '!**/*.md'
+              - '!**/*.mdx'
+      - name: Select changed Molecule scenarios
+        id: molecule-scenarios
+        env:
+          MOLECULE_FILES: ${{ steps.filter.outputs.molecule_scenarios_files }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import PurePosixPath
+
+          files = json.loads(os.environ["MOLECULE_FILES"] or "[]")
+          scenarios = sorted(
+              {
+                  path[1]
+                  for name in files
+                  if len(path := PurePosixPath(name).parts) >= 3
+                  and path[0] == "molecule"
+              }
+          )
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"scenarios={json.dumps(scenarios, separators=(',', ':'))}\n")
+          PY

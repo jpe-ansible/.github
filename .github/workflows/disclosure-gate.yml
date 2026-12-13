@@ -1,6 +1,7 @@
 # Required workflow: the org-disclosure-gate organization ruleset runs it on every pull request into a public
 # repository of this organization. It runs in the target repository, so `secrets: inherit` passes this
 # organization's secrets.
+---
 name: Disclosure Gate
 
 on:

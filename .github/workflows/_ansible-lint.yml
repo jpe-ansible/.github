@@ -1,0 +1,135 @@
+---
+name: _ansible-lint
+
+on:
+  workflow_call:
+    inputs:
+      python_version:
+        description: Python version used to install Ansible before linting.
+        type: string
+        default: "3.13"
+      lint_args:
+        description: Extra args for ansible/ansible-lint (e.g. 'playbooks/ roles/').
+        type: string
+        default: ""
+      molecule_requirements:
+        description: >-
+          Pip requirements file used to install Ansible before linting when
+          present.
+        type: string
+        default: "requirements-ci.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  ansible-lint:
+    name: Ansible Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 10 || 30 }}
+    # pr-policy: timeout-exception ansible-lint with Galaxy installs can exceed 5 minutes
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # The Galaxy steps below call ansible-galaxy, which a self-hosted runner
+      # may not have. Install Ansible first from the caller's pinned requirements
+      # file. Skip this when the file is absent so callers keep runner Ansible.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        if: ${{ hashFiles(inputs.molecule_requirements) != '' }}
+        with:
+          python-version: ${{ inputs.python_version }}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        if: ${{ hashFiles(inputs.molecule_requirements) != '' }}
+        with:
+          version: latest
+          enable-cache: true
+          save-cache: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+          cache-dependency-glob: ${{ inputs.molecule_requirements }}
+      - name: Install Ansible from the molecule requirements
+        if: ${{ hashFiles(inputs.molecule_requirements) != '' }}
+        env:
+          REQ: ${{ inputs.molecule_requirements }}
+        run: uv pip install --system -r "$REQ"
+
+      # Collections are force-installed on every run so moved Git tags are
+      # picked up immediately. Roles are force-installed on cache misses; an
+      # exact cache hit already has the current requirements' roles.
+      - name: Cache Ansible Galaxy content
+        id: galaxy-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.ansible/collections
+            ~/.ansible/roles
+          key: ansible-galaxy-v2-${{ runner.os }}-${{ hashFiles('requirements.yml') }}
+          # A branch that edits requirements.yml gets a new key. A partial
+          # restore keeps unchanged dependencies warm; the explicit install
+          # below force-reconciles restored content against the current pins.
+          restore-keys: |
+            ansible-galaxy-v2-${{ runner.os }}-
+      - name: Note when there is nothing to install
+        if: ${{ hashFiles('requirements.yml') == '' }}
+        run: echo "::notice::no requirements.yml, nothing to install"
+      - name: Install Ansible collections
+        if: ${{ hashFiles('requirements.yml') != '' }}
+        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
+        with:
+          max_attempts: 3
+          retry_wait_seconds: 30
+          timeout_minutes: 5
+          command: ansible-galaxy collection install -r requirements.yml --force
+      # Roles install to ~/.ansible/roles, outside the checkout, so ansible-lint
+      # never lints vendored Galaxy role code. Without -p, ansible-galaxy writes
+      # to the first roles_path in ansible.cfg (roles/), inside the linted tree.
+      - name: Install Ansible roles
+        if: ${{ steps.galaxy-cache.outputs.cache-hit != 'true' && hashFiles('requirements.yml') != '' }}
+        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
+        with:
+          max_attempts: 3
+          retry_wait_seconds: 30
+          timeout_minutes: 1
+          command: ansible-galaxy role install -r requirements.yml --force -p "$HOME/.ansible/roles"
+      # Runs on every hit or miss: ansible.cfg's roles_path would otherwise
+      # hide ~/.ansible/roles. Repo roles/ stays first in the search path,
+      # then the repo's own ansible.cfg roles_path (if any), then Galaxy roles.
+      - name: Set Ansible roles path
+        run: |
+          ansible_roles_path=$(
+            sed -n 's/^[[:space:]]*roles_path[[:space:]]*=[[:space:]]*\(.*[^[:space:]]\)[[:space:]]*$/\1:/p' ansible.cfg 2>/dev/null | head -n 1
+          )
+          echo "ANSIBLE_ROLES_PATH=$GITHUB_WORKSPACE/roles:${ansible_roles_path}$HOME/.ansible/roles" >> "$GITHUB_ENV"
+
+      # Callers without their own lint configs get the jpe-ansible canonical
+      # configs from this repository, pinned to the reusable workflow's commit.
+      # The side checkout is removed before ansible-lint runs, so its YAML is
+      # not linted as project content.
+      - name: Checkout jpe-ansible ansible-lint and yamllint configs
+        if: >-
+          hashFiles('.ansible-lint', '.ansible-lint.yml', '.ansible-lint.yaml',
+          '.config/ansible-lint.yml', '.config/ansible-lint.yaml') == ''
+          || hashFiles('.yamllint', '.yamllint.yml', '.yamllint.yaml') == ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: jpe-ansible/.github
+          ref: ${{ job.workflow_sha }}
+          sparse-checkout: |
+            precommit/configs/ansible-lint.yml
+            precommit/configs/yamllint.yml
+          sparse-checkout-cone-mode: false
+          path: .org-ansible-checkout
+          persist-credentials: false
+      - name: Apply jpe-ansible default ansible-lint config
+        if: >-
+          hashFiles('.ansible-lint', '.ansible-lint.yml', '.ansible-lint.yaml',
+          '.config/ansible-lint.yml', '.config/ansible-lint.yaml') == ''
+        run: cp .org-ansible-checkout/precommit/configs/ansible-lint.yml .ansible-lint
+      - name: Apply jpe-ansible default yamllint config
+        if: hashFiles('.yamllint', '.yamllint.yml', '.yamllint.yaml') == ''
+        run: cp .org-ansible-checkout/precommit/configs/yamllint.yml .yamllint
+      - name: Remove jpe-ansible config checkout
+        run: rm -rf .org-ansible-checkout
+      - uses: ansible/ansible-lint@b74fb6f73d234bf92672372cb1c10768e4018d16 # v26
+        with:
+          args: ${{ inputs.lint_args }}
