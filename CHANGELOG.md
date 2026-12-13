@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/jpe-ansible/.github/compare/v0.3.0...v0.3.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **ci:** set up Python 3.13 for caller repository test commands ([#54](https://github.com/jpe-ansible/.github/issues/54)) ([58aaccc](https://github.com/jpe-ansible/.github/commit/58aaccc790660db369d10f1dfe79bd728ca5b560))
+
 ## [0.3.0](https://github.com/jpe-ansible/.github/compare/v0.2.0...v0.3.0) (2026-12-13)
 
 
