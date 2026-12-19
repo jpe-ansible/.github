@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.3](https://github.com/jpe-ansible/.github/compare/v0.3.2...v0.3.3) (2026-12-19)
+
+
+### Bug Fixes
+
+* **ci:** run the OpenHands review from the v4 line ([#61](https://github.com/jpe-ansible/.github/issues/61)) ([9f24907](https://github.com/jpe-ansible/.github/commit/9f24907a418b91eb107c01a9afa398a96b9d16f1))
+
 ## [0.3.2](https://github.com/jpe-ansible/.github/compare/v0.3.1...v0.3.2) (2026-12-19)
 
 
