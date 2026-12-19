@@ -6,6 +6,7 @@ services, infrastructure operations, and integrations.
 Documentation: [docs.jacobpevans.com](https://docs.jacobpevans.com).
 
 <!-- org-index:start -->
+
 ## Repositories
 
 ### ai
@@ -93,4 +94,5 @@ Documentation: [docs.jacobpevans.com](https://docs.jacobpevans.com).
   https://github.com/jpe-ansible/ansible-youtrack
 [homelab-contracts]:
   https://github.com/jpe-ansible/homelab-contracts
+
 <!-- org-index:end -->
