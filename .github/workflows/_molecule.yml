@@ -626,7 +626,7 @@ jobs:
       # A cache saved from a pull request can be read only by that pull request, so only default-branch pushes save.
       - name: Install uv
         if: ${{ inputs.python_install_mode == 'uv_packages' }}
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: latest
           enable-cache: ${{ inputs.uv_cache }}
@@ -790,7 +790,7 @@ jobs:
       - name: Fetch secrets from Doppler
         id: doppler
         if: ${{ inputs.doppler_enabled }}
-        uses: dopplerhq/secrets-fetch-action@451892f16195f9ac360e1a5bcbf0b5fd0e957534 # v2.0.0
+        uses: dopplerhq/secrets-fetch-action@b2b4eeeab4991d60546bcba16f46a189eda9e764 # v2.0.1
         with:
           doppler-token: ${{ secrets.DOPPLER_TOKEN }}
 

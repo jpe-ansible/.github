@@ -40,7 +40,7 @@ jobs:
         if: ${{ hashFiles(inputs.molecule_requirements) != '' }}
         with:
           python-version: ${{ inputs.python_version }}
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: ${{ hashFiles(inputs.molecule_requirements) != '' }}
         with:
           version: latest
@@ -130,6 +130,6 @@ jobs:
         run: cp .org-ansible-checkout/precommit/configs/yamllint.yml .yamllint
       - name: Remove jpe-ansible config checkout
         run: rm -rf .org-ansible-checkout
-      - uses: ansible/ansible-lint@b74fb6f73d234bf92672372cb1c10768e4018d16 # v26
+      - uses: ansible/ansible-lint@b5609548ec49df35aabb89b6cb71de8f398cd195 # v26
         with:
           args: ${{ inputs.lint_args }}
