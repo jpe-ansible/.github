@@ -6,7 +6,8 @@ operations, including synchronization, readiness, and drift tasks.
 ## Shared CI and releases
 
 - Reuse workflows from `JacobPEvans/.github` and `JacobPEvans/.github-ai`.
-  Reference both at `@v1`; never pin them to a commit SHA.
+  Reference `JacobPEvans/.github` at `@v1` and `JacobPEvans/.github-ai` at its floating major tag (`@v4`);
+  never pin either to a commit SHA.
 - Keep organization-managed CI and release steps in the reusable workflows.
   Local workflow files should call the shared implementation with repository
   specific inputs.
