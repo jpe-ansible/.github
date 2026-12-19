@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/jpe-ansible/.github/compare/v0.3.1...v0.3.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **profile:** put the repository index between the generator markers ([#58](https://github.com/jpe-ansible/.github/issues/58)) ([859da7f](https://github.com/jpe-ansible/.github/commit/859da7f8d6b1b2589bc3108218c9aa97b94894dd))
+
 ## [0.3.1](https://github.com/jpe-ansible/.github/compare/v0.3.0...v0.3.1) (2026-12-13)
 
 
