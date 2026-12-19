@@ -80,7 +80,7 @@ jobs:
 
   detect-tests:
     name: Detect test directories
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -109,7 +109,7 @@ jobs:
 
   sanity:
     name: ansible-test sanity (${{ matrix.ansible-core-version }})
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: ${{ github.event_name == 'pull_request' && 10 || 30 }}
     permissions:
       contents: read
@@ -135,7 +135,7 @@ jobs:
     name: ansible-test units
     needs: detect-tests
     if: ${{ needs.detect-tests.outputs.unit_tests == 'true' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: ${{ github.event_name == 'pull_request' && 10 || 30 }}
     permissions:
       contents: read
@@ -157,7 +157,7 @@ jobs:
     name: ansible-test integration
     needs: detect-tests
     if: ${{ needs.detect-tests.outputs.integration_tests == 'true' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: ${{ github.event_name == 'pull_request' && 10 || 30 }}
     permissions:
       contents: read
@@ -207,7 +207,7 @@ jobs:
 
   precommit:
     name: Caller pre-commit hooks
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -233,7 +233,7 @@ jobs:
 
   repository-tests:
     name: Caller repository tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: ${{ github.event_name == 'pull_request' && 10 || 30 }}
     permissions:
       contents: read
@@ -280,7 +280,7 @@ jobs:
 
   changelog:
     name: antsibull-changelog lint
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -301,7 +301,7 @@ jobs:
 
   build:
     name: Build and validate collection artifact
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -353,7 +353,7 @@ jobs:
       - markdownlint
       - zizmor
     if: ${{ always() }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions: {}
     steps:
