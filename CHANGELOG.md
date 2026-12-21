@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/jpe-ansible/.github/compare/v0.4.0...v0.4.1) (2026-12-21)
+
+
+### Performance
+
+* **ci:** install only the Galaxy collections that changed ([#69](https://github.com/jpe-ansible/.github/issues/69)) ([321e8e0](https://github.com/jpe-ansible/.github/commit/321e8e03fe23f2bcc7d4b3c574a16dcafe8989ca))
+
 ## [0.4.0](https://github.com/jpe-ansible/.github/compare/v0.3.4...v0.4.0) (2026-12-21)
 
 
