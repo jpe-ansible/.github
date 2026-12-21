@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/jpe-ansible/.github/compare/v0.3.4...v0.4.0) (2026-12-21)
+
+
+### Features
+
+* **ci:** let callers choose the ansible-lint runner ([#67](https://github.com/jpe-ansible/.github/issues/67)) ([0c9e6eb](https://github.com/jpe-ansible/.github/commit/0c9e6eb3a59bd887931bebb2be3c8f44b1545509))
+
 ## [0.3.4](https://github.com/jpe-ansible/.github/compare/v0.3.3...v0.3.4) (2026-12-19)
 
 
