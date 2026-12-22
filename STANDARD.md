@@ -154,6 +154,10 @@ rules, not deviations.
   `_ci-gate`, `_disclosure-gate`, `_markdown-lint`, `_zizmor`, `_release`,
   `_org-index`, and `openhands-review`. Collection CI also reuses the generic
   `_token-limits.yml` and `renovate-config-validate.yml` workflows there.
+- `precommit/ansible.yaml` is the one definition of the Ansible lint. The
+  shared lint job runs it over the whole repository, and the Git hooks on a
+  workstation run it over the pushed files. A repository needs only its
+  `.ansible-lint` file, no `ansible-lint` hook of its own.
 - Collection CI tests supported ansible-core versions, Python, sanity rules,
   caller pre-commit hooks, repository tests, changelog fragments,
   and built collection artifacts; rulesets require checks before merge.

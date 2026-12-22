@@ -177,14 +177,12 @@ jobs:
           ansible-core-version: ${{ fromJSON(inputs.ansible_core_versions)[0] }}
 
   ansible-lint:
-    name: ansible-lint --profile production
+    name: ansible-lint
     needs: changes
     if: ${{ needs.changes.outputs.ansible == 'true' }}
     permissions:
       contents: read
     uses: ./.github/workflows/_ansible-lint.yml
-    with:
-      lint_args: --profile production ${{ inputs.collection_path }}
 
   molecule:
     name: Molecule
