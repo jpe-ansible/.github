@@ -1,0 +1,5 @@
+# Agent package rules for this organization. It inherits every rule of
+# https://github.com/JacobPEvans/.github/blob/main/apm-policy.yml and can only tighten them.
+name: jpe-ansible agent package policy
+version: 0.1.0
+extends: JacobPEvans/.github
