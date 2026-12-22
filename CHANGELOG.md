@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/jpe-ansible/.github/compare/v0.5.0...v0.6.0) (2026-12-22)
+
+
+### Features
+
+* **ci:** run the Ansible lint from one hook file ([#73](https://github.com/jpe-ansible/.github/issues/73)) ([5b88b7c](https://github.com/jpe-ansible/.github/commit/5b88b7cac866f3f7599c087f6c86da6b33cdd426))
+
 ## [0.5.0](https://github.com/jpe-ansible/.github/compare/v0.4.1...v0.5.0) (2026-12-22)
 
 
