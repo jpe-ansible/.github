@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/jpe-ansible/.github/compare/v0.4.1...v0.5.0) (2026-12-22)
+
+
+### Features
+
+* **policy:** inherit the agent package rules ([#71](https://github.com/jpe-ansible/.github/issues/71)) ([631d79e](https://github.com/jpe-ansible/.github/commit/631d79ed91b21a70d6df8dbe5027c7f9dd79db13))
+
 ## [0.4.1](https://github.com/jpe-ansible/.github/compare/v0.4.0...v0.4.1) (2026-12-21)
 
 
