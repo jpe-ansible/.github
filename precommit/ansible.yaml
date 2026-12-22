@@ -1,0 +1,21 @@
+# The checks every Ansible repository shares. The Git hooks on a workstation and
+# the shared lint job (_ansible-lint.yml) run this same file, so the two cannot
+# differ. The hook does nothing in a repository without an .ansible-lint file.
+default_stages: [pre-push]
+repos:
+  - repo: https://github.com/ansible/ansible-lint
+    rev: v26.11.1
+    hooks:
+      - id: ansible-lint
+        name: ansible-lint (first run `ansible-galaxy install -r requirements.yml`)
+        # A push lints the pushed files, CI the whole repository. Git sets GIT_DIR for a hook in a linked
+        # worktree, and ansible-lint would then list the wrong files.
+        entry: >-
+          sh -c 'test -e .ansible-lint || exit 0; test -z "$CI" || set --;
+          exec env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE python3 -m ansiblelint "$@"' --
+        language_version: default
+        files: \.ya?ml$
+        pass_filenames: true
+        always_run: false
+        require_serial: true
+        additional_dependencies: [ansible-core==2.22.1]

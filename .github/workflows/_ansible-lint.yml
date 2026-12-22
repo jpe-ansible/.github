@@ -8,10 +8,6 @@ on:
         description: Python version used to install Ansible before linting.
         type: string
         default: "3.13"
-      lint_args:
-        description: Extra args for ansible/ansible-lint (e.g. 'playbooks/ roles/').
-        type: string
-        default: ""
       molecule_requirements:
         description: >-
           Pip requirements file used to install Ansible before linting when
@@ -45,7 +41,6 @@ jobs:
         with:
           python-version: ${{ inputs.python_version }}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        if: ${{ hashFiles(inputs.molecule_requirements) != '' }}
         with:
           version: latest
           enable-cache: true
@@ -112,16 +107,13 @@ jobs:
       # configs from this repository, pinned to the reusable workflow's commit.
       # The side checkout is removed before ansible-lint runs, so its YAML is
       # not linted as project content.
-      - name: Checkout jpe-ansible ansible-lint and yamllint configs
-        if: >-
-          hashFiles('.ansible-lint', '.ansible-lint.yml', '.ansible-lint.yaml',
-          '.config/ansible-lint.yml', '.config/ansible-lint.yaml') == ''
-          || hashFiles('.yamllint', '.yamllint.yml', '.yamllint.yaml') == ''
+      - name: Checkout the jpe-ansible lint hook and configs
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: jpe-ansible/.github
           ref: ${{ job.workflow_sha }}
           sparse-checkout: |
+            precommit/ansible.yaml
             precommit/configs/ansible-lint.yml
             precommit/configs/yamllint.yml
           sparse-checkout-cone-mode: false
@@ -135,12 +127,17 @@ jobs:
       - name: Apply jpe-ansible default yamllint config
         if: hashFiles('.yamllint', '.yamllint.yml', '.yamllint.yaml') == ''
         run: cp .org-ansible-checkout/precommit/configs/yamllint.yml .yamllint
-      - name: Remove jpe-ansible config checkout
-        run: rm -rf .org-ansible-checkout
-      # The ansible-lint action downloads with wget, which a self-hosted runner
-      # image may not have.
-      - name: Install wget when the runner lacks it
-        run: command -v wget || { sudo apt-get update && sudo apt-get install -y --no-install-recommends wget; }
-      - uses: ansible/ansible-lint@b5609548ec49df35aabb89b6cb71de8f398cd195 # v26
+      - name: Restore the installed hook
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
-          args: ${{ inputs.lint_args }}
+          path: ~/.cache/pre-commit
+          key: ansible-lint-hook-${{ runner.os }}-${{ runner.arch }}-${{ runner.environment }}-${{ hashFiles('.org-ansible-checkout/precommit/ansible.yaml') }}
+      - name: Move the lint hook out of the linted tree
+        run: |
+          mv .org-ansible-checkout/precommit/ansible.yaml "$RUNNER_TEMP/ansible.yaml"
+          rm -rf .org-ansible-checkout
+      - name: Run ansible-lint
+        run: |
+          # renovate: datasource=pypi depName=pre-commit
+          PRE_COMMIT_VERSION="4.5.1"
+          uvx "pre-commit@$PRE_COMMIT_VERSION" run --config "$RUNNER_TEMP/ansible.yaml" --hook-stage pre-push --all-files --color always --verbose

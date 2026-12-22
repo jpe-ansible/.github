@@ -1,4 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>JacobPEvans/.github"]
+  "extends": ["github>JacobPEvans/.github"],
+  "pre-commit": {
+    "managerFilePatterns": ["/^precommit/ansible\\.yaml$/"]
+  }
 }
