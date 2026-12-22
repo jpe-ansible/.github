@@ -14,6 +14,8 @@ operations, including synchronization, readiness, and drift tasks.
 - Give each repository exactly one `release.yml` caller for its release
   workflow.
 - Configure Renovate to extend only `github>JacobPEvans/.github`.
+- `apm-policy.yml` inherits the allowed sources for agent skills from
+  `JacobPEvans/.github`. Add a source there, not here.
 - Enterprise and organization rulesets inject required checks. The
   organization rulesets run `disclosure-gate.yml` and `main-source-gate.yml`
   from this repository. Do not add repository copies of shared checks.
