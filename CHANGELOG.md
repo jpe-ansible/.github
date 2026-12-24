@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/jpe-ansible/.github/compare/v0.6.0...v0.6.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ci:** set job limits from measured times ([#75](https://github.com/jpe-ansible/.github/issues/75)) ([412c849](https://github.com/jpe-ansible/.github/commit/412c84906c9edbf6e7a358291ed8ca84e7205b78))
+
 ## [0.6.0](https://github.com/jpe-ansible/.github/compare/v0.5.0...v0.6.0) (2026-12-22)
 
 
