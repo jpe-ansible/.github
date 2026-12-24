@@ -26,7 +26,7 @@ jobs:
   ansible-lint:
     name: Ansible Lint
     runs-on: ${{ inputs.runner_label }}
-    timeout-minutes: ${{ github.event_name == 'pull_request' && 10 || 30 }}
+    timeout-minutes: 7 # slowest good run 320 s
     # pr-policy: timeout-exception ansible-lint with Galaxy installs can exceed 5 minutes
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
