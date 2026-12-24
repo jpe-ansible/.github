@@ -28,8 +28,9 @@ RFC1918 = tuple(ipaddress.ip_network((high << 16, bits))
 NETWORKS = frozenset(str(network) for network in RFC1918)
 
 ADDRESS = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)")
-CHANNEL = re.compile(r"(?<![0-9A-Za-z])[CGU][0-9A-Z]{8,10}(?![0-9A-Za-z])")
-ENV_LOOKUP = re.compile(r"""(?<![\w])(?:lookup|query|q)\(\s*['"](?:ansible\.builtin\.)?env['"]""")
+CHANNEL = re.compile(r"(?<![0-9A-Za-z])[CDGU][0-9][0-9A-Z]{7,9}(?![0-9A-Za-z])")
+ENV_LOOKUP = re.compile(
+    r"""(?<![\w])(?:lookup|query|q)\s*\(\s*\\?['"]{1,2}(?:ansible\.builtin\.)?env\\?['"]""")
 NAMESPACE = re.compile(r"""^namespace:\s*['"]?([\w.-]+)""", re.M)
 PACKAGE = re.compile(r"""^name:\s*['"]?([\w.-]+)""", re.M)
 DEPENDENCIES = re.compile(r"^dependencies:", re.M)
@@ -128,7 +129,9 @@ def _private(text: str) -> list[int]:
 
 def find(root: Path, namespaces: list[str]) -> dict[str, list[str]]:
     joined = "|".join(re.escape(name) for name in namespaces)
-    pattern = (re.compile(rf"(?<![A-Za-z0-9_./@-])({joined})\.([A-Za-z0-9_]+)\.[A-Za-z0-9_]+")
+    # A name counts on its own or after "ansible_collections." in an import. Web addresses and systemd units do not.
+    pattern = (re.compile(rf"(?:(?<![A-Za-z0-9_./@-])|(?<=ansible_collections\.))({joined})"
+                          r"\.(?!github\.io\b)([A-Za-z0-9_]+)\.(?!(?:service|timer|socket)\b)[A-Za-z0-9_]+")
                if joined else None)
     findings: dict[str, list[str]] = {kind: [] for kind in KINDS}
     for collection in _collections(root):

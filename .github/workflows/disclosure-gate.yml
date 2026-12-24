@@ -1,6 +1,6 @@
 # Required workflow: the org-disclosure-gate organization ruleset runs it on every pull request into a public
 # repository of this organization. It runs in the target repository, so `secrets: inherit` passes this
-# organization's secrets.
+# organization's secrets. The collection-content job compares a collection with the pull request's target branch.
 ---
 name: Disclosure Gate
 
@@ -16,3 +16,26 @@ jobs:
       contents: read
       pull-requests: read
     secrets: inherit
+
+  collection-content:
+    name: Collection content
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # The merge commit and its parents: HEAD^1 is the target branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      # The ruleset runs this workflow from main, so the script comes from main too. It stays outside the workspace,
+      # which holds the content of the pull request.
+      - name: Compare with the target branch
+        if: ${{ hashFiles('**/galaxy.yml') != '' }}
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/before" HEAD^1
+          git fetch --quiet --no-tags --depth 1 https://github.com/jpe-ansible/.github main
+          git show FETCH_HEAD:scripts/collection_content.py > "$RUNNER_TEMP/collection_content.py"
+          python3 "$RUNNER_TEMP/collection_content.py" "$RUNNER_TEMP/before" "$GITHUB_WORKSPACE" \
+            --namespace dryvist --namespace jacobpevans --namespace jpe_ansible
