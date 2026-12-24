@@ -29,6 +29,13 @@ CASES = {
                    {"roles/demo/tasks/extra.yml":
                        "- name: extra\n  ansible.builtin.debug:\n"
                        "    msg: \"{{ lookup('env', 'HOME') }}\"\n"}),
+    "env-lookup-escaped-quotes": ("env_lookups", None,
+                                  {"roles/demo/tasks/extra.yml": 'msg: "{{ lookup(\\"env\\", \\"HOME\\") }}"\n'}),
+    "env-lookup-doubled-quotes": ("env_lookups", None,
+                                  {"roles/demo/tasks/extra.yml": "msg: '{{ lookup(''env'', ''HOME'') }}'\n"}),
+    "undeclared-collection-import": ("undeclared_collections", None,
+                                     {"plugins/filter/demo.py":
+                                         "from ansible_collections.dryvist.other.plugins import demo\n"}),
     "undeclared-collection": ("undeclared_collections", None,
                               {"roles/demo/tasks/extra.yml":
                                   "- name: extra\n  ansible.builtin.debug:\n"
@@ -128,7 +135,8 @@ def test_decoys_do_not_count(tmp_path: Path) -> None:
             f"      networks {BLOCKS}\n"
             "      own dryvist.own.module declared dryvist.declared.module\n"
             "      web https://github.com/dryvist/ansible-collection-own\n"
-            "      web https://example.com/dryvist.web.module\n"
+            "      web https://example.com/dryvist.web.module dryvist.github.io\n"
+            "      unit dryvist.agent.service image UBUNTU2404\n"
         ),
     }, galaxy="namespace: dryvist\nname: own\ndependencies:\n  \"dryvist.declared\": \">=1.0.0\"\ntags: []\n")
     result = _run(before, after)
