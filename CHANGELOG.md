@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/jpe-ansible/.github/compare/v0.6.1...v0.7.0) (2026-12-24)
+
+
+### Features
+
+* **ci:** stop new findings in collection content ([#78](https://github.com/jpe-ansible/.github/issues/78)) ([8e86513](https://github.com/jpe-ansible/.github/commit/8e86513f54a55850691c662f3103697f164c21d0))
+
 ## [0.6.1](https://github.com/jpe-ansible/.github/compare/v0.6.0...v0.6.1) (2026-12-24)
 
 
