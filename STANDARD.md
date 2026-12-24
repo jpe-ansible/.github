@@ -18,6 +18,14 @@ rules, not deviations.
 
 [Collection branch name and configuration requirement][req-branch]
 
+## Two layers
+
+- `ansible-collection-<app>` is fully generic: no address, host, agent, person,
+  channel or path of ours, no environment lookup in a role, an argument spec and
+  a README for every role, and every collection it uses declared in galaxy.yml.
+- `ansible-<group>` holds only our inventory, values and playbooks, and no
+  roles.
+
 ## Keeping informed
 
 [Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#keeping-informed)
