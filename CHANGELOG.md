@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/jpe-ansible/.github/compare/v0.7.0...v0.8.0) (2026-12-24)
+
+
+### Features
+
+* **ci:** compare every collection with its target branch ([#80](https://github.com/jpe-ansible/.github/issues/80)) ([8b23642](https://github.com/jpe-ansible/.github/commit/8b23642f8d5c666e16256f2d2bc05c6a3b8bf073))
+
 ## [0.7.0](https://github.com/jpe-ansible/.github/compare/v0.6.1...v0.7.0) (2026-12-24)
 
 
