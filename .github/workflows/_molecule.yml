@@ -74,22 +74,22 @@ on:
         description: Discovery job timeout in minutes.
         type: number
         required: false
-        default: 360
+        default: 2
       pull_request_discover_timeout_minutes:
         description: Discovery job timeout in minutes for pull requests.
         type: number
         required: false
-        default: 15
+        default: 2
       timeout_minutes:
-        description: Base Molecule scenario timeout in minutes.
+        description: Base Molecule scenario timeout in minutes; the slowest good run without an own limit took 289 s.
         type: number
         required: false
-        default: 360
+        default: 10
       pull_request_timeout_minutes:
-        description: Molecule scenario timeout in minutes for pull requests.
+        description: Molecule scenario timeout in minutes for pull requests; the slowest good run without an own limit took 289 s.
         type: number
         required: false
-        default: 25
+        default: 10
       scenario_timeout_floors:
         description: JSON map of scenario names to minimum timeout minutes.
         type: string
@@ -712,7 +712,7 @@ jobs:
 
       - name: Install Nix for selected scenarios
         if: ${{ contains(fromJSON(inputs.nix_scenarios), matrix.scenario) }}
-        uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3
+        uses: DeterminateSystems/determinate-nix-action@16f94ba7aae399b9f9077c254b6719ec6de7e3e3 # v3.24.2
 
       - name: Reclaim shared Docker space before testing
         if: ${{ inputs.docker_prune }}
