@@ -18,6 +18,14 @@ rules, not deviations.
 
 [Collection branch name and configuration requirement][req-branch]
 
+## Two layers
+
+- `ansible-collection-<app>` is fully generic: no address, host, agent, person,
+  channel or path of ours, no environment lookup in a role, an argument spec and
+  a README for every role, and every collection it uses declared in galaxy.yml.
+- `ansible-<group>` holds only our inventory, values and playbooks, and no
+  roles.
+
 ## Keeping informed
 
 [Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#keeping-informed)
@@ -27,7 +35,7 @@ rules, not deviations.
 
 ## Communication and working groups
 
-[Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#communication-requirements)
+[Source][req-comms]
 
 - Collection READMEs welcome participation, link Get Help, and name the Forum
   tag and group; collection files are checked in review.
@@ -36,7 +44,7 @@ rules, not deviations.
 
 ## Collection infrastructure
 
-[Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#collection-infrastructure)
+[Source][req-infra]
 
 - Public repos accept outside reports through free GitHub Issues.
 - Each collection provides a compatible Code of Conduct and links it from its
@@ -134,7 +142,7 @@ rules, not deviations.
 
 ## Repository management
 
-[Source](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#repository-management)
+[Source][req-repo]
 
 - Git tags identify releases; Galaxy artifacts use tagged source and build
   changes are documented for reproducibility.
@@ -227,7 +235,7 @@ repository name and `<ci>` with its workflow file name:
 
 Collections stay on 0.x. A major release requires operator approval; agents
 never cut a major release. Requirement:
-[req](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#collection-infrastructure).
+[req][req-infra].
 
 ### DEVIATION — Release tags
 
@@ -235,19 +243,19 @@ Release tags exactly match the Galaxy version, such as 0.1.1. A floating
 v&lt;major&gt; tag stays for internal consumers that pin by Git; it is not a
 release tag. Older v0.1.x-style tags remain because history is never rewritten.
 Requirement:
-[req](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#repository-management).
+[req][req-repo].
 
 ### DEVIATION — Issue reporting
 
 Issues stay enabled on public repos so outside users can report problems.
 Agents never file their work in public issues. Requirement:
-[req](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#collection-infrastructure).
+[req][req-infra].
 
 ### DEVIATION — Forum tag and group
 
 The public Forum tag and group are absent.
 Requirement:
-[req](https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#communication-requirements).
+[req][req-comms].
 
 ## DRY collection CI
 
@@ -256,3 +264,6 @@ Each collection keeps CI as a thin caller of this repo's shared
 into a collection repo. Shared values are parameters, not repeated literals.
 
 [req-branch]: https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#branch-name-and-configuration
+[req-infra]: https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#collection-infrastructure
+[req-repo]: https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#repository-management
+[req-comms]: https://docs.ansible.com/projects/ansible/latest/community/collection_contributors/collection_requirements.html#communication-requirements
