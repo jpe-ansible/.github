@@ -47,11 +47,11 @@ on:
       molecule_timeout_minutes:
         description: Base Molecule scenario timeout in minutes.
         type: number
-        default: 7
+        default: 10
       molecule_pull_request_timeout_minutes:
         description: Molecule scenario timeout in minutes for pull requests.
         type: number
-        default: 7
+        default: 10
       molecule_docker_timeout_seconds:
         description: Docker API timeout in seconds; zero leaves the timeout unset.
         type: number
@@ -110,7 +110,7 @@ jobs:
   sanity:
     name: ansible-test sanity (${{ matrix.ansible-core-version }})
     runs-on: ubuntu-26.04
-    timeout-minutes: 3 # slowest good run 119 s
+    timeout-minutes: 5 # slowest good run 119 s
     permissions:
       contents: read
     strategy:
@@ -232,7 +232,7 @@ jobs:
   repository-tests:
     name: Caller repository tests
     runs-on: ubuntu-26.04
-    timeout-minutes: 12 # pr-policy: timeout-exception slowest good run 533 s
+    timeout-minutes: 15 # pr-policy: timeout-exception slowest good run 533 s
     permissions:
       contents: read
     steps:

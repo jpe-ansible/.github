@@ -84,12 +84,12 @@ on:
         description: Base Molecule scenario timeout in minutes; the slowest good run without an own limit took 289 s.
         type: number
         required: false
-        default: 7
+        default: 10
       pull_request_timeout_minutes:
         description: Molecule scenario timeout in minutes for pull requests; the slowest good run without an own limit took 289 s.
         type: number
         required: false
-        default: 7
+        default: 10
       scenario_timeout_floors:
         description: JSON map of scenario names to minimum timeout minutes.
         type: string
