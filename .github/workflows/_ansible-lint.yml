@@ -139,5 +139,5 @@ jobs:
       - name: Run ansible-lint
         run: |
           # renovate: datasource=pypi depName=pre-commit
-          PRE_COMMIT_VERSION="4.5.1"
+          PRE_COMMIT_VERSION="4.7.0"
           uvx "pre-commit@$PRE_COMMIT_VERSION" run --config "$RUNNER_TEMP/ansible.yaml" --hook-stage pre-push --all-files --color always --verbose
