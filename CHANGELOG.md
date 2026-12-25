@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/jpe-ansible/.github/compare/v0.8.0...v0.9.0) (2026-12-25)
+
+
+### Features
+
+* **ci:** run the full suite at night and save the caches there ([#84](https://github.com/jpe-ansible/.github/issues/84)) ([a10a3c2](https://github.com/jpe-ansible/.github/commit/a10a3c2c1f462920415d2d51c05e0ccac6744589))
+
 ## [0.8.0](https://github.com/jpe-ansible/.github/compare/v0.7.0...v0.8.0) (2026-12-24)
 
 
