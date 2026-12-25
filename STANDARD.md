@@ -25,7 +25,7 @@ rules, not deviations.
   a README for every role, and every collection it uses declared in galaxy.yml.
 - `ansible-<group>` holds only our inventory, values and playbooks, and no
   roles.
-- The Collection content job fails a pull request that adds a deviation.
+- The Disclosure Gate fails a pull request that adds a deviation.
 
 ## Keeping informed
 
