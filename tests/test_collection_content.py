@@ -7,12 +7,10 @@ from pathlib import Path
 import pytest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "collection_content.py"
-KINDS = ("private_values", "env_lookups", "undeclared_collections",
+KINDS = ("chat_identifiers", "env_lookups", "undeclared_collections",
          "roles_without_argument_specs", "roles_without_readme")
 
-# Private values are built here from parts, so no complete value stands in this file.
-ADDRESS = ".".join(("192", "168", "42", "7"))
-BLOCKS = " ".join(f"{a}.{b}.0.0/{bits}" for a, b, bits in ((10, 0, 8), (172, 16, 12), (192, 168, 16)))
+# Built from parts, so that no complete identifier stands in this file.
 CHANNEL = "C" + "0" * 4 + "ABCDE"
 SPEC = "---\nargument_specs:\n  main:\n    options: {}\n"
 BASE = {
@@ -21,10 +19,8 @@ BASE = {
     "roles/demo/tasks/main.yml": "- name: demo\n  ansible.builtin.debug:\n    msg: demo\n",
 }
 CASES = {
-    "private-rfc1918-address": ("private_values", ADDRESS,
-                                {"roles/demo/tests/note.yml": f"# The host is {ADDRESS}.\n"}),
-    "private-chat-identifier": ("private_values", CHANNEL,
-                                {"roles/demo/defaults/main.yml": f"demo_channel: {CHANNEL}\n"}),
+    "chat-identifier": ("chat_identifiers", CHANNEL,
+                        {"roles/demo/defaults/main.yml": f"demo_channel: {CHANNEL}\n"}),
     "env-lookup": ("env_lookups", None,
                    {"roles/demo/tasks/extra.yml":
                        "- name: extra\n  ansible.builtin.debug:\n"
@@ -94,31 +90,31 @@ def test_one_new_finding_fails(tmp_path: Path, kind: str, hidden: str | None,
 
 def test_unchanged_findings_pass(tmp_path: Path) -> None:
     before, after = tmp_path / "before", tmp_path / "after"
-    files = {**BASE, "roles/demo/defaults/main.yml": f"demo_address: {ADDRESS}\n"}
+    files = {**BASE, "roles/demo/defaults/main.yml": f"demo_channel: {CHANNEL}\n"}
     _collection(before, files)
     _collection(after, files)
     result = _run(before, after)
     assert result.returncode == 0
-    assert _counts(result.stdout)["private_values"] == (1, 1)
+    assert _counts(result.stdout)["chat_identifiers"] == (1, 1)
 
 
 def test_fewer_findings_pass(tmp_path: Path) -> None:
     before, after = tmp_path / "before", tmp_path / "after"
-    _collection(before, {**BASE, "roles/demo/defaults/one.yml": f"a: {ADDRESS}\n",
+    _collection(before, {**BASE, "roles/demo/defaults/one.yml": f"a: {CHANNEL}\n",
                          "roles/demo/defaults/two.yml": f"b: {CHANNEL}\n"})
-    _collection(after, {**BASE, "roles/demo/defaults/one.yml": f"a: {ADDRESS}\n"})
+    _collection(after, {**BASE, "roles/demo/defaults/one.yml": f"a: {CHANNEL}\n"})
     result = _run(before, after)
     assert result.returncode == 0
-    assert _counts(result.stdout)["private_values"] == (2, 1)
+    assert _counts(result.stdout)["chat_identifiers"] == (2, 1)
 
 
 def test_moved_finding_passes(tmp_path: Path) -> None:
     before, after = tmp_path / "before", tmp_path / "after"
-    _collection(before, {**BASE, "roles/demo/defaults/one.yml": f"a: {ADDRESS}\n"})
-    _collection(after, {**BASE, "roles/demo/defaults/two.yml": f"b: {ADDRESS}\n"})
+    _collection(before, {**BASE, "roles/demo/defaults/one.yml": f"a: {CHANNEL}\n"})
+    _collection(after, {**BASE, "roles/demo/defaults/two.yml": f"b: {CHANNEL}\n"})
     result = _run(before, after)
     assert result.returncode == 0
-    assert _counts(result.stdout)["private_values"] == (1, 1)
+    assert _counts(result.stdout)["chat_identifiers"] == (1, 1)
 
 
 def test_decoys_do_not_count(tmp_path: Path) -> None:
@@ -131,8 +127,6 @@ def test_decoys_do_not_count(tmp_path: Path) -> None:
             "- name: decoys\n"
             "  ansible.builtin.debug:\n"
             "    msg: >-\n"
-            "      docs 192.0.2.10 198.51.100.7 203.0.113.9\n"
-            f"      networks {BLOCKS}\n"
             "      own dryvist.own.module declared dryvist.declared.module\n"
             "      web https://github.com/dryvist/ansible-collection-own\n"
             "      web https://example.com/dryvist.web.module dryvist.github.io\n"

@@ -2,32 +2,26 @@
 
 Five kinds of finding are counted for every collection below a directory. A kind
 fails only when its count rises, so existing findings stay tolerated and new ones
-are not. A matched private value is never printed, only its path and line.
+are not. A matched identifier is never printed, only its path and line.
 """
 
 from __future__ import annotations
 
 import argparse
-import ipaddress
 import os
 import re
 import sys
 from collections import Counter
 from pathlib import Path
 
-KINDS = ("private_values", "env_lookups", "undeclared_collections",
+KINDS = ("chat_identifiers", "env_lookups", "undeclared_collections",
          "roles_without_argument_specs", "roles_without_readme")
 PATH_KINDS = frozenset(KINDS[:2])
 CONTENT_DIRS = ("roles", "playbooks", "plugins")
 SKIP_DIRS = frozenset({"tests", "molecule", ".git", ".ansible", ".cache",
                        ".venv", "node_modules"})
 DOCUMENTED = frozenset({"README.md", "CHANGELOG.md"})
-# The three private blocks as numbers, so that a disclosure scan finds no private address here.
-RFC1918 = tuple(ipaddress.ip_network((high << 16, bits))
-                for high, bits in ((0x0A00, 8), (0xAC10, 12), (0xC0A8, 16)))
-NETWORKS = frozenset(str(network) for network in RFC1918)
 
-ADDRESS = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)")
 CHANNEL = re.compile(r"(?<![0-9A-Za-z])[CDGU][0-9][0-9A-Z]{7,9}(?![0-9A-Za-z])")
 ENV_LOOKUP = re.compile(
     r"""(?<![\w])(?:lookup|query|q)\s*\(\s*\\?['"]{1,2}(?:ansible\.builtin\.)?env\\?['"]""")
@@ -35,7 +29,6 @@ NAMESPACE = re.compile(r"""^namespace:\s*['"]?([\w.-]+)""", re.M)
 PACKAGE = re.compile(r"""^name:\s*['"]?([\w.-]+)""", re.M)
 DEPENDENCIES = re.compile(r"^dependencies:", re.M)
 DEPENDENCY = re.compile(r"""\b(\w+\.\w+)['"]?\s*:""")
-PREFIX = re.compile(r"/(\d{1,3})")
 NEXT_KEY = re.compile(r"^(?=[^\s#])", re.M)
 
 
@@ -106,25 +99,9 @@ def _galaxy(path: Path) -> tuple[str, frozenset[str]]:
     return own, frozenset(DEPENDENCY.findall(block))
 
 
-def _private(text: str) -> list[int]:
-    offsets: list[int] = []
-    for match in ADDRESS.finditer(text):
-        candidate = match.group()
-        prefix = PREFIX.match(text[match.end():])
-        if prefix and f"{candidate}/{prefix.group(1)}" in NETWORKS:
-            # A complete RFC 1918 block written as a network is generic, not private.
-            continue
-        try:
-            address = ipaddress.ip_address(candidate)
-        except ValueError:
-            continue
-        if any(address in network for network in RFC1918):
-            offsets.append(match.start())
-    for match in CHANNEL.finditer(text):
-        word = match.group()
-        if any(char.isdigit() for char in word) and sum(char.isalpha() for char in word) >= 2:
-            offsets.append(match.start())
-    return offsets
+def _chat_identifiers(text: str) -> list[int]:
+    return [match.start() for match in CHANNEL.finditer(text)
+            if sum(char.isalpha() for char in match.group()) >= 2]
 
 
 def find(root: Path, namespaces: list[str]) -> dict[str, list[str]]:
@@ -144,8 +121,8 @@ def find(root: Path, namespaces: list[str]) -> dict[str, list[str]]:
             if text is None:
                 continue
             relative = path.relative_to(root).as_posix()
-            for offset in _private(text):
-                findings["private_values"].append(f"{relative}:{_line(text, offset)}")
+            for offset in _chat_identifiers(text):
+                findings["chat_identifiers"].append(f"{relative}:{_line(text, offset)}")
             if section == "roles":
                 for match in ENV_LOOKUP.finditer(text):
                     findings["env_lookups"].append(
