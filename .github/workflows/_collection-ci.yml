@@ -11,7 +11,7 @@ on:
       ansible_core_versions:
         description: JSON array of ansible-core versions for the sanity matrix.
         type: string
-        default: '["stable-2.20", "stable-2.21", "stable-2.22"]'
+        default: '["stable-2.21", "stable-2.22"]'
       integration_tests:
         description: Run integration tests when tests/integration exists.
         type: boolean
