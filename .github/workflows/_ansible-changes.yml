@@ -41,6 +41,7 @@ jobs:
         ${{ inputs.full_suite
             || (steps.filter.outputs.ansible == 'true'
             && steps.nondocs.outputs.match == 'true')
+            || github.event_name == 'schedule'
             || (github.event_name == 'push'
             && github.ref == 'refs/heads/main') }}
       renovate_config: ${{ inputs.full_suite || steps.filter.outputs.renovate_config == 'true' }}
