@@ -849,6 +849,8 @@ jobs:
         env:
           PY_COLORS: "1"
           ANSIBLE_FORCE_COLOR: "1"
+          # One container call per task instead of several.
+          ANSIBLE_PIPELINING: "1"
           MOLECULE_SCENARIO: ${{ inputs.molecule_scenario_arg == 'matrix' && matrix.scenario || inputs.molecule_scenario_arg }}
           MOLECULE_ARGS: ${{ inputs.molecule_args }}
           DOCKER_TIMEOUT_SECONDS: ${{ inputs.docker_timeout_seconds }}
