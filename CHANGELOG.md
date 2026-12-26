@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/jpe-ansible/.github/compare/v0.9.3...v0.10.0) (2026-12-26)
+
+
+### Features
+
+* **renovate:** track galaxy source pins ([#94](https://github.com/jpe-ansible/.github/issues/94)) ([0a2dfc5](https://github.com/jpe-ansible/.github/commit/0a2dfc5ef90f04b841bcbadf42461a93055d3fa6))
+
 ## [0.9.3](https://github.com/jpe-ansible/.github/compare/v0.9.2...v0.9.3) (2026-12-26)
 
 
