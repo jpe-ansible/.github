@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.2](https://github.com/jpe-ansible/.github/compare/v0.9.1...v0.9.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **molecule:** reload cached collections when a moving tag changes ([#90](https://github.com/jpe-ansible/.github/issues/90)) ([afb2070](https://github.com/jpe-ansible/.github/commit/afb207054b1f53a6f2f9ea7aa140849eab99f65d))
+
 ## [0.9.1](https://github.com/jpe-ansible/.github/compare/v0.9.0...v0.9.1) (2026-12-26)
 
 
