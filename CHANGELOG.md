@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/jpe-ansible/.github/compare/v0.9.0...v0.9.1) (2026-12-26)
+
+
+### Performance
+
+* **molecule:** send each task through one container call ([#88](https://github.com/jpe-ansible/.github/issues/88)) ([2fd1ae5](https://github.com/jpe-ansible/.github/commit/2fd1ae5a568dd97a9afb5e2ff4c691fab8b3073a))
+
 ## [0.9.0](https://github.com/jpe-ansible/.github/compare/v0.8.0...v0.9.0) (2026-12-25)
 
 
