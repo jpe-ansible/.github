@@ -136,7 +136,7 @@ on:
         required: false
         default: ansible-galaxy-v2-
       galaxy_cache_restore_prefix:
-        description: Ignored. Galaxy cache restore-key fallbacks are disabled.
+        description: Ignored. Restore keys use the configured prefix, runner OS, and requirements hash.
         type: string
         required: false
         default: ""
@@ -683,6 +683,7 @@ jobs:
             ${{ steps.ansible-home.outputs.ansible_home }}/collections
             ${{ steps.ansible-home.outputs.ansible_home }}/roles
           key: ${{ inputs.galaxy_cache_prefix }}${{ runner.os }}-${{ hashFiles('requirements.yml') }}-${{ steps.galaxy-revisions.outputs.hash }}
+          restore-keys: ${{ inputs.galaxy_cache_prefix }}${{ runner.os }}-${{ hashFiles('requirements.yml') }}
 
       # Runs on every run. The contracts tag moves without a new version, so its
       # cached copy is dropped first.
@@ -697,21 +698,28 @@ jobs:
             if [[ "$GALAXY_SERVER_TIMEOUT_SECONDS" -gt 0 ]]; then
               export ANSIBLE_GALAXY_SERVER_TIMEOUT="$GALAXY_SERVER_TIMEOUT_SECONDS"
             fi
+            [[ "$GALAXY_CACHE_HIT" == true ]] || rm -rf "$ANSIBLE_COLLECTIONS_PATH/ansible_collections"/{dryvist,jacobpevans,jpe_ansible}
             rm -rf "$ANSIBLE_COLLECTIONS_PATH/ansible_collections/dryvist/homelab"
+            offline() { ansible-galaxy collection install -r requirements.yml --offline; }
+            # When Galaxy does not answer: the cached copies, else the source repositories.
+            without_galaxy() {
+              offline || { curl -fsSL "$GALAXY_SOURCES" -o "$RUNNER_TEMP/galaxy-sources.yml" &&
+                ansible-galaxy collection install -r "$RUNNER_TEMP/galaxy-sources.yml" && offline; }
+            }
             case "$GALAXY_INSTALL_MODE" in
               requirements)
                 if [[ -f requirements.yml ]]; then
                   if [[ "$GALAXY_FORCE_INSTALL" == true ]]; then
                     ansible-galaxy install -r requirements.yml --force
-                  else
-                    ansible-galaxy install -r requirements.yml
+                  elif ! ansible-galaxy install -r requirements.yml; then
+                    without_galaxy && ansible-galaxy role install -r requirements.yml
                   fi
                 else
                   echo "::notice::no requirements.yml, nothing to install"
                 fi
                 ;;
               collections_only)
-                ansible-galaxy collection install -r requirements.yml
+                ansible-galaxy collection install -r requirements.yml || without_galaxy
                 ;;
               repo_script)
                 python3 "$GALAXY_INSTALL_SCRIPT"
@@ -725,6 +733,9 @@ jobs:
           GALAXY_INSTALL_MODE: ${{ inputs.galaxy_install_mode }}
           GALAXY_INSTALL_SCRIPT: ${{ inputs.galaxy_install_script }}
           GALAXY_FORCE_INSTALL: ${{ inputs.galaxy_force_install }}
+          GALAXY_CACHE_HIT: ${{ steps.galaxy-cache.outputs.cache-hit }}
+          GALAXY_SOURCES: >-
+            https://raw.githubusercontent.com/jpe-ansible/.github/${{ job.workflow_sha }}/.github/galaxy-sources.yml
           GALAXY_SERVER_TIMEOUT_SECONDS: ${{ inputs.galaxy_server_timeout_seconds }}
 
       - name: Install Nix for selected scenarios
