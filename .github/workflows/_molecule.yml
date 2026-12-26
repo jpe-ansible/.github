@@ -658,120 +658,21 @@ jobs:
           subprocess.run(command, check=True)
           PY
 
-      - name: Resolve Ansible Galaxy Git revisions
+      - name: Hash Ansible Galaxy moving Git tags
         id: galaxy-revisions
         if: ${{ inputs.galaxy_cache_enabled }}
         timeout-minutes: 5
         run: |
-          python3 - <<'PY'
-          import hashlib
-          import os
-          import re
-          import subprocess
-          from pathlib import Path
-
-          def scalar(value):
-              value = value.strip()
-              if len(value) >= 2 and value[0] in "\"'":
-                  closing_quote = value.find(value[0], 1)
-                  if closing_quote > 0:
-                      return value[1:closing_quote]
-              return value.split(" #", 1)[0].strip()
-
-          entries = []
-          current = None
-          entry_indent = None
-          requirements = Path("requirements.yml")
-          lines = requirements.read_text(encoding="utf-8").splitlines() if requirements.is_file() else []
-          for line in lines:
-              indent = len(line) - len(line.lstrip(" "))
-              content = line.lstrip()
-              if content in {"---", "..."}:
-                  continue
-              if content.startswith("-") and (current is None or indent <= entry_indent):
-                  if current is not None:
-                      entries.append(current)
-                  current = {}
-                  entry_indent = indent
-                  content = content[1:].strip()
-              elif current is None or indent != entry_indent + 2:
-                  continue
-
-              match = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)", content)
-              if match and match.group(1) in {"name", "src", "type", "version"}:
-                  current[match.group(1)] = scalar(match.group(2))
-
-          if current is not None:
-              entries.append(current)
-
-          resolved = []
-          for index, entry in enumerate(entries, start=1):
-              source = entry.get("src") or entry.get("name", "")
-              has_git_prefix = source.startswith("git+")
-              source_is_git = (
-                  has_git_prefix
-                  or entry.get("type") == "git"
-                  or source.startswith(("http://", "https://", "ssh://", "git://", "file://", "git@"))
-              )
-              if not source_is_git:
-                  continue
-              if has_git_prefix:
-                  source = source[4:]
-              embedded_ref = None
-              if has_git_prefix and "," in source:
-                  source, embedded_ref = source.rsplit(",", 1)
-              remote = source.split("#", 1)[0]
-              if not remote:
-                  raise SystemExit(f"Git requirement {index} has no repository URL")
-              ref = entry.get("version") or embedded_ref
-              if ref and re.fullmatch(r"[0-9a-fA-F]{40}", ref):
-                  commit = ref.lower()
-              else:
-                  if ref:
-                      if ref.startswith("refs/"):
-                          patterns = [ref, f"{ref}^{{}}"]
-                      else:
-                          patterns = [
-                              f"refs/tags/{ref}",
-                              f"refs/tags/{ref}^{{}}",
-                              f"refs/heads/{ref}",
-                          ]
-                  else:
-                      patterns = ["HEAD"]
-                  try:
-                      result = subprocess.run(
-                          ["git", "-c", "credential.helper=", "ls-remote", "--exit-code", remote, *patterns],
-                          check=False,
-                          capture_output=True,
-                          text=True,
-                          timeout=30,
-                          env={**os.environ, "GIT_ASKPASS": "", "GIT_TERMINAL_PROMPT": "0"},
-                      )
-                  except subprocess.TimeoutExpired:
-                      raise SystemExit(f"git ls-remote timed out for Git requirement {index} ({ref or 'HEAD'})")
-                  if result.returncode:
-                      raise SystemExit(f"git ls-remote failed for Git requirement {index} ({ref or 'HEAD'})")
-                  refs = dict(line.split("\t", 1)[::-1] for line in result.stdout.splitlines())
-                  if ref and not ref.startswith("refs/"):
-                      commit = (
-                          refs.get(f"refs/tags/{ref}^{{}}")
-                          or refs.get(f"refs/tags/{ref}")
-                          or refs.get(f"refs/heads/{ref}")
-                      )
-                  elif ref:
-                      commit = refs.get(f"{ref}^{{}}") or refs.get(ref)
-                  else:
-                      commit = refs.get("HEAD")
-                  if commit is None:
-                      raise SystemExit(f"git ls-remote returned no commit for Git requirement {index} ({ref or 'HEAD'})")
-              resolved.append((ref or "HEAD", commit))
-              print(f"Resolved Git requirement {index} ({ref or 'HEAD'}): {commit}")
-
-          fingerprint = hashlib.sha256("\n".join(commit for _, commit in resolved).encode()).hexdigest()
-          print(f"Resolved Git commit hash: {fingerprint}")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"hash={fingerprint}\n")
-          PY
+          set -euo pipefail
+          [[ -f requirements.yml ]] || exit 0
+          addresses="$(grep -E -B2 'version: v[0-9]{1,2}$' requirements.yml | grep -Eo "https://[^[:space:],\"'#]+" | sort -u || [[ $? -eq 1 ]])"
+          [[ -n "$addresses" ]] || exit 0
+          hash="$(
+            while IFS= read -r address; do
+              GIT_TERMINAL_PROMPT=0 git ls-remote --refs "$address" 'refs/tags/v[0-9]' 'refs/tags/v[0-9][0-9]'
+            done <<< "$addresses" | sha256sum | cut -d ' ' -f1
+          )"
+          printf 'hash=%s\n' "$hash" | tee -a "$GITHUB_OUTPUT"
 
       - name: Cache Ansible Galaxy content
         id: galaxy-cache
