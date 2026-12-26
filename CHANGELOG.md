@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.3](https://github.com/jpe-ansible/.github/compare/v0.9.2...v0.9.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ci:** use cached Galaxy collections offline ([#92](https://github.com/jpe-ansible/.github/issues/92)) ([e216332](https://github.com/jpe-ansible/.github/commit/e2163326d9463db97ecec9cc88c409043283c046))
+
 ## [0.9.2](https://github.com/jpe-ansible/.github/compare/v0.9.1...v0.9.2) (2026-12-26)
 
 
