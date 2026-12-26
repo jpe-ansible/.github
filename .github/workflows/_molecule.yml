@@ -86,7 +86,8 @@ on:
         required: false
         default: 10
       pull_request_timeout_minutes:
-        description: Molecule scenario timeout in minutes for pull requests; the slowest good run without an own limit took 289 s.
+        description: >-
+          Molecule scenario timeout for pull requests; the slowest good run without an own limit took 289 s.
         type: number
         required: false
         default: 10
@@ -131,12 +132,12 @@ on:
         required: false
         default: true
       galaxy_cache_prefix:
-        description: Prefix before runner OS and requirements hash in the Galaxy cache key.
+        description: Prefix before runner OS, ansible-core version, and requirements hash in the Galaxy cache key.
         type: string
         required: false
-        default: ansible-galaxy-v2-
+        default: ansible-galaxy-v3-
       galaxy_cache_restore_prefix:
-        description: Optional Galaxy cache restore-key prefix.
+        description: Ignored; Galaxy caches require an exact requirements and ansible-core key.
         type: string
         required: false
         default: ""
@@ -215,7 +216,8 @@ on:
         required: false
         default: ""
       pre_steps_script:
-        description: Optional caller-repository script run before each scenario; receives the scenario as its first argument.
+        description: >-
+          Optional caller-repository script run before each scenario; receives the scenario as its first argument.
         type: string
         required: false
         default: ""
@@ -600,7 +602,9 @@ jobs:
           mkdir -p "$ansible_home/collections" "$ansible_home/roles"
           roles_path="$ansible_home/roles"
           if [[ -n "$MOLECULE_ROLES_PATH" ]]; then
-            if [[ "$MOLECULE_ROLES_PATH" == /* || "$MOLECULE_ROLES_PATH" == *$'\n'* || "$MOLECULE_ROLES_PATH" == *$'\r'* ]]; then
+            if [[ "$MOLECULE_ROLES_PATH" == /* \
+              || "$MOLECULE_ROLES_PATH" == *$'\n'* \
+              || "$MOLECULE_ROLES_PATH" == *$'\r'* ]]; then
               echo "molecule_roles_path must be a single-line relative path" >&2
               exit 1
             fi
@@ -630,7 +634,9 @@ jobs:
         with:
           version: latest
           enable-cache: ${{ inputs.uv_cache }}
-          save-cache: ${{ contains(fromJSON('["push", "schedule"]'), github.event_name) && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+          save-cache: >-
+            ${{ contains(fromJSON('["push", "schedule"]'), github.event_name)
+            && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
 
       - name: Install Molecule and shared Ansible dependencies
         if: ${{ inputs.python_install_mode == 'uv_packages' }}
@@ -656,16 +662,71 @@ jobs:
           subprocess.run(command, check=True)
           PY
 
+      - name: Record Ansible core version
+        id: ansible-core
+        run: |
+          set -euo pipefail
+          version="$(ansible --version | sed -n '1s/^ansible \[core \([^]]*\)\].*/\1/p')"
+          if [[ -z "$version" ]]; then
+            echo "could not determine ansible-core version" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check Galaxy requirements cache safety
+        id: galaxy-requirements
+        if: ${{ hashFiles('requirements.yml') != '' && inputs.galaxy_install_mode != 'repo_script' }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          import yaml
+
+          version_pattern = re.compile(r"v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?")
+
+          def has_moving_requirement(value):
+              if isinstance(value, dict):
+                  if "branch" in value or "ref" in value:
+                      return True
+                  if "version" in value and not version_pattern.fullmatch(str(value["version"])):
+                      return True
+                  if any(key in value for key in ("name", "src", "role")) and not value.get("version"):
+                      return True
+                  return any(has_moving_requirement(item) for item in value.values())
+              if isinstance(value, list):
+                  return any(has_moving_requirement(item) for item in value)
+              return False
+
+          requirements = yaml.safe_load(Path("requirements.yml").read_text(encoding="utf-8")) or {}
+          cache_safe = not has_moving_requirement(requirements)
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write(f"cache_safe={'true' if cache_safe else 'false'}\n")
+          if not cache_safe:
+              print("Galaxy cache disabled for moving or unpinned requirements")
+          PY
+
       - name: Cache Ansible Galaxy content
         id: galaxy-cache
-        if: ${{ inputs.galaxy_cache_enabled }}
+        if: >-
+          ${{ inputs.galaxy_cache_enabled
+          && inputs.galaxy_install_mode != 'repo_script'
+          && hashFiles('requirements.yml') != ''
+          && steps.galaxy-requirements.outputs.cache_safe == 'true' }}
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             ${{ steps.ansible-home.outputs.ansible_home }}/collections
             ${{ steps.ansible-home.outputs.ansible_home }}/roles
-          key: ${{ inputs.galaxy_cache_prefix }}${{ runner.os }}-${{ hashFiles('requirements.yml') }}
-          restore-keys: ${{ inputs.galaxy_cache_restore_prefix }}
+          key: >-
+            ${{ format(
+              '{0}{1}-core-{2}-{3}',
+              inputs.galaxy_cache_prefix,
+              runner.os,
+              steps.ansible-core.outputs.version,
+              hashFiles('requirements.yml')
+            ) }}
 
       # Runs on every run. The contracts tag moves without a new version, so its
       # cached copy is dropped first.
@@ -684,7 +745,7 @@ jobs:
             case "$GALAXY_INSTALL_MODE" in
               requirements)
                 if [[ -f requirements.yml ]]; then
-                  if [[ "$GALAXY_FORCE_INSTALL" == true ]]; then
+                  if [[ "$GALAXY_FORCE_INSTALL" == true || "$GALAXY_CACHE_SAFE" == false ]]; then
                     ansible-galaxy install -r requirements.yml --force
                   else
                     ansible-galaxy install -r requirements.yml
@@ -694,7 +755,11 @@ jobs:
                 fi
                 ;;
               collections_only)
-                ansible-galaxy collection install -r requirements.yml
+                if [[ "$GALAXY_FORCE_INSTALL" == true || "$GALAXY_CACHE_SAFE" == false ]]; then
+                  ansible-galaxy collection install -r requirements.yml --force
+                else
+                  ansible-galaxy collection install -r requirements.yml
+                fi
                 ;;
               repo_script)
                 python3 "$GALAXY_INSTALL_SCRIPT"
@@ -708,6 +773,7 @@ jobs:
           GALAXY_INSTALL_MODE: ${{ inputs.galaxy_install_mode }}
           GALAXY_INSTALL_SCRIPT: ${{ inputs.galaxy_install_script }}
           GALAXY_FORCE_INSTALL: ${{ inputs.galaxy_force_install }}
+          GALAXY_CACHE_SAFE: ${{ steps.galaxy-requirements.outputs.cache_safe }}
           GALAXY_SERVER_TIMEOUT_SECONDS: ${{ inputs.galaxy_server_timeout_seconds }}
 
       - name: Install Nix for selected scenarios
@@ -723,7 +789,9 @@ jobs:
         if: ${{ inputs.pre_steps_script != '' }}
         env:
           PRE_STEPS_SCRIPT: ${{ inputs.pre_steps_script }}
-          MOLECULE_SCENARIO: ${{ inputs.molecule_scenario_arg == 'matrix' && matrix.scenario || inputs.molecule_scenario_arg }}
+          MOLECULE_SCENARIO: >-
+            ${{ inputs.molecule_scenario_arg == 'matrix' && matrix.scenario
+            || inputs.molecule_scenario_arg }}
         run: |
           python3 - <<'PY'
           import os
@@ -845,15 +913,23 @@ jobs:
           PY
 
       - name: Run Molecule tests
-        working-directory: ${{ inputs.molecule_workdir_mode == 'scenario_directory' && format('molecule/{0}', matrix.scenario) || '.' }}
+        working-directory: >-
+          ${{ inputs.molecule_workdir_mode == 'scenario_directory'
+          && format('molecule/{0}', matrix.scenario) || '.' }}
         env:
           PY_COLORS: "1"
           ANSIBLE_FORCE_COLOR: "1"
-          MOLECULE_SCENARIO: ${{ inputs.molecule_scenario_arg == 'matrix' && matrix.scenario || inputs.molecule_scenario_arg }}
+          MOLECULE_SCENARIO: >-
+            ${{ inputs.molecule_scenario_arg == 'matrix' && matrix.scenario
+            || inputs.molecule_scenario_arg }}
           MOLECULE_ARGS: ${{ inputs.molecule_args }}
           DOCKER_TIMEOUT_SECONDS: ${{ inputs.docker_timeout_seconds }}
-          CI_INSTANCE_SUFFIX: ${{ inputs.instance_suffix && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
-          MOLECULE_EPHEMERAL_DIRECTORY: ${{ inputs.isolate_ephemeral_directory && format('{0}/molecule-{1}', runner.temp, matrix.scenario) || '' }}
+          CI_INSTANCE_SUFFIX: >-
+            ${{ inputs.instance_suffix
+            && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+          MOLECULE_EPHEMERAL_DIRECTORY: >-
+            ${{ inputs.isolate_ephemeral_directory
+            && format('{0}/molecule-{1}', runner.temp, matrix.scenario) || '' }}
         run: |
           if [[ "$DOCKER_TIMEOUT_SECONDS" -gt 0 ]]; then
             export DOCKER_TIMEOUT="$DOCKER_TIMEOUT_SECONDS"

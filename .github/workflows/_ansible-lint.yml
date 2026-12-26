@@ -44,7 +44,9 @@ jobs:
         with:
           version: latest
           enable-cache: true
-          save-cache: ${{ contains(fromJSON('["push", "schedule"]'), github.event_name) && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+          save-cache: >-
+            ${{ contains(fromJSON('["push", "schedule"]'), github.event_name)
+            && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
           cache-dependency-glob: ${{ inputs.molecule_requirements }}
       - name: Install Ansible from the molecule requirements
         if: ${{ hashFiles(inputs.molecule_requirements) != '' }}
@@ -52,23 +54,70 @@ jobs:
           REQ: ${{ inputs.molecule_requirements }}
         run: uv pip install --system -r "$REQ"
 
+      - name: Record Ansible core version
+        id: ansible-core
+        if: ${{ hashFiles('requirements.yml') != '' }}
+        run: |
+          set -euo pipefail
+          version="$(ansible --version | sed -n '1s/^ansible \[core \([^]]*\)\].*/\1/p')"
+          if [[ -z "$version" ]]; then
+            echo "could not determine ansible-core version" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check Galaxy requirements cache safety
+        id: galaxy-requirements
+        if: ${{ hashFiles('requirements.yml') != '' }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          import yaml
+
+          version_pattern = re.compile(r"v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?")
+
+          def has_moving_requirement(value):
+              if isinstance(value, dict):
+                  if "branch" in value or "ref" in value:
+                      return True
+                  if "version" in value and not version_pattern.fullmatch(str(value["version"])):
+                      return True
+                  if any(key in value for key in ("name", "src", "role")) and not value.get("version"):
+                      return True
+                  return any(has_moving_requirement(item) for item in value.values())
+              if isinstance(value, list):
+                  return any(has_moving_requirement(item) for item in value)
+              return False
+
+          requirements = yaml.safe_load(Path("requirements.yml").read_text(encoding="utf-8")) or {}
+          cache_safe = not has_moving_requirement(requirements)
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write(f"cache_safe={'true' if cache_safe else 'false'}\n")
+          if not cache_safe:
+              print("Galaxy cache disabled for moving or unpinned requirements")
+          PY
+
       # The collection install runs on every run and keeps cached Galaxy
-      # collections that match. The contracts tag moves without a new version, so
-      # its cached copy is dropped first. Roles are force-installed on cache misses; an
-      # exact cache hit already has the current requirements' roles.
+      # collections that match. Moving or unpinned requirements bypass the cache
+      # so the install step resolves them from the caller's requirements file.
       - name: Cache Ansible Galaxy content
         id: galaxy-cache
+        if: ${{ hashFiles('requirements.yml') != '' && steps.galaxy-requirements.outputs.cache_safe == 'true' }}
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             ~/.ansible/collections
             ~/.ansible/roles
-          key: ansible-galaxy-v2-${{ runner.os }}-${{ hashFiles('requirements.yml') }}
-          # A branch that edits requirements.yml gets a new key. A partial
-          # restore keeps unchanged dependencies warm; the explicit install
-          # below replaces whatever does not match the current pins.
-          restore-keys: |
-            ansible-galaxy-v2-${{ runner.os }}-
+          key: >-
+            ${{ format(
+              'ansible-galaxy-v3-{0}-core-{1}-{2}',
+              runner.os,
+              steps.ansible-core.outputs.version,
+              hashFiles('requirements.yml', inputs.molecule_requirements)
+            ) }}
       - name: Note when there is nothing to install
         if: ${{ hashFiles('requirements.yml') == '' }}
         run: echo "::notice::no requirements.yml, nothing to install"
@@ -81,7 +130,13 @@ jobs:
           timeout_minutes: 5
           command: |
             rm -rf ~/.ansible/collections/ansible_collections/dryvist/homelab
-            ansible-galaxy collection install -r requirements.yml
+            if [[ "$GALAXY_CACHE_SAFE" == false ]]; then
+              ansible-galaxy collection install -r requirements.yml --force
+            else
+              ansible-galaxy collection install -r requirements.yml
+            fi
+        env:
+          GALAXY_CACHE_SAFE: ${{ steps.galaxy-requirements.outputs.cache_safe }}
       # Roles install to ~/.ansible/roles, outside the checkout, so ansible-lint
       # never lints vendored Galaxy role code. Without -p, ansible-galaxy writes
       # to the first roles_path in ansible.cfg (roles/), inside the linted tree.
@@ -99,7 +154,9 @@ jobs:
       - name: Set Ansible roles path
         run: |
           ansible_roles_path=$(
-            sed -n 's/^[[:space:]]*roles_path[[:space:]]*=[[:space:]]*\(.*[^[:space:]]\)[[:space:]]*$/\1:/p' ansible.cfg 2>/dev/null | head -n 1
+            sed -n \
+              's/^[[:space:]]*roles_path[[:space:]]*=[[:space:]]*\(.*[^[:space:]]\)[[:space:]]*$/\1:/p' \
+              ansible.cfg 2>/dev/null | head -n 1
           )
           echo "ANSIBLE_ROLES_PATH=$GITHUB_WORKSPACE/roles:${ansible_roles_path}$HOME/.ansible/roles" >> "$GITHUB_ENV"
 
@@ -131,7 +188,14 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.cache/pre-commit
-          key: ansible-lint-hook-${{ runner.os }}-${{ runner.arch }}-${{ runner.environment }}-${{ hashFiles('.org-ansible-checkout/precommit/ansible.yaml') }}
+          key: >-
+            ${{ format(
+              'ansible-lint-hook-{0}-{1}-{2}-{3}',
+              runner.os,
+              runner.arch,
+              runner.environment,
+              hashFiles('.org-ansible-checkout/precommit/ansible.yaml')
+            ) }}
       - name: Move the lint hook out of the linted tree
         run: |
           mv .org-ansible-checkout/precommit/ansible.yaml "$RUNNER_TEMP/ansible.yaml"
@@ -140,4 +204,5 @@ jobs:
         run: |
           # renovate: datasource=pypi depName=pre-commit
           PRE_COMMIT_VERSION="4.7.0"
-          uvx "pre-commit@$PRE_COMMIT_VERSION" run --config "$RUNNER_TEMP/ansible.yaml" --hook-stage pre-push --all-files --color always --verbose
+          uvx "pre-commit@$PRE_COMMIT_VERSION" run --config "$RUNNER_TEMP/ansible.yaml" \
+            --hook-stage pre-push --all-files --color always --verbose
