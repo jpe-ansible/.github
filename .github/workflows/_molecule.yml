@@ -131,12 +131,12 @@ on:
         required: false
         default: true
       galaxy_cache_prefix:
-        description: Prefix before runner OS and requirements hash in the Galaxy cache key.
+        description: Prefix before runner OS and requirements hashes in the Galaxy cache key.
         type: string
         required: false
         default: ansible-galaxy-v2-
       galaxy_cache_restore_prefix:
-        description: Optional Galaxy cache restore-key prefix.
+        description: Ignored. Galaxy cache restore-key fallbacks are disabled.
         type: string
         required: false
         default: ""
@@ -630,7 +630,9 @@ jobs:
         with:
           version: latest
           enable-cache: ${{ inputs.uv_cache }}
-          save-cache: ${{ contains(fromJSON('["push", "schedule"]'), github.event_name) && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+          save-cache: >-
+            ${{ contains(fromJSON('["push", "schedule"]'), github.event_name)
+            && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
 
       - name: Install Molecule and shared Ansible dependencies
         if: ${{ inputs.python_install_mode == 'uv_packages' }}
@@ -656,6 +658,22 @@ jobs:
           subprocess.run(command, check=True)
           PY
 
+      - name: Hash Ansible Galaxy moving Git tags
+        id: galaxy-revisions
+        if: ${{ inputs.galaxy_cache_enabled }}
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          [[ -f requirements.yml ]] || exit 0
+          addresses="$(grep -E -B2 'version: v[0-9]{1,2}$' requirements.yml | grep -Eo "https://[^[:space:],\"'#]+" | sort -u || [[ $? -eq 1 ]])"
+          [[ -n "$addresses" ]] || exit 0
+          hash="$(
+            while IFS= read -r address; do
+              GIT_TERMINAL_PROMPT=0 git ls-remote --refs "$address" 'refs/tags/v[0-9]' 'refs/tags/v[0-9][0-9]'
+            done <<< "$addresses" | sha256sum | cut -d ' ' -f1
+          )"
+          printf 'hash=%s\n' "$hash" | tee -a "$GITHUB_OUTPUT"
+
       - name: Cache Ansible Galaxy content
         id: galaxy-cache
         if: ${{ inputs.galaxy_cache_enabled }}
@@ -664,8 +682,7 @@ jobs:
           path: |
             ${{ steps.ansible-home.outputs.ansible_home }}/collections
             ${{ steps.ansible-home.outputs.ansible_home }}/roles
-          key: ${{ inputs.galaxy_cache_prefix }}${{ runner.os }}-${{ hashFiles('requirements.yml') }}
-          restore-keys: ${{ inputs.galaxy_cache_restore_prefix }}
+          key: ${{ inputs.galaxy_cache_prefix }}${{ runner.os }}-${{ hashFiles('requirements.yml') }}-${{ steps.galaxy-revisions.outputs.hash }}
 
       # Runs on every run. The contracts tag moves without a new version, so its
       # cached copy is dropped first.
