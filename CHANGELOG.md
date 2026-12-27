@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/jpe-ansible/.github/compare/v0.10.0...v0.11.0) (2026-12-27)
+
+
+### Features
+
+* **ci:** install collections with the shared action in lint, molecule and caller tests ([#97](https://github.com/jpe-ansible/.github/issues/97)) ([23df8be](https://github.com/jpe-ansible/.github/commit/23df8becbe714bf19b183468cb9c4b3868b52a50))
+
 ## [0.10.0](https://github.com/jpe-ansible/.github/compare/v0.9.3...v0.10.0) (2026-12-26)
 
 
