@@ -38,3 +38,36 @@ collections:
   - name: https://github.com/nautobot/nautobot-ansible.git
     type: git
     version: c2f1e67799a6240907a85456aabefc5b0135090d # v6.3.1
+  - name: https://github.com/jpe-ansible/ansible-collection-ai-apps.git
+    type: git
+    version: v0
+  - name: https://github.com/jpe-ansible/ansible-collection-apps.git
+    type: git
+    version: v0
+  - name: https://github.com/jpe-ansible/ansible-collection-ci.git
+    type: git
+    version: v0
+  - name: https://github.com/jpe-ansible/ansible-collection-hermes.git
+    type: git
+    version: v0
+  - name: https://github.com/jpe-ansible/ansible-collection-llm-router.git
+    type: git
+    version: v0
+  - name: https://github.com/jpe-ansible/ansible-collection-llm-serving.git
+    type: git
+    version: v0
+  - name: https://github.com/jpe-ansible/ansible-collection-observability.git
+    type: git
+    version: v0
+  - name: https://github.com/jpe-ansible/ansible-collection-platform.git
+    type: git
+    version: v0
+  - name: https://github.com/jpe-ansible/ansible-nautobot.git
+    type: git
+    version: v0
+  - name: https://github.com/jpe-ansible/ansible-youtrack.git
+    type: git
+    version: v0
+  - name: https://github.com/jpe-ansible/homelab-contracts.git#/ansible/
+    type: git
+    version: v5
