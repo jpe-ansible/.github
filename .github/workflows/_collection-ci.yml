@@ -56,6 +56,10 @@ on:
         description: Docker API timeout in seconds; zero leaves the timeout unset.
         type: number
         default: 0
+      repository_test_requirements:
+        description: Python requirements file with Ansible; installs it and the collections of requirements.yml before the caller test command.
+        type: string
+        default: ""
       repository_test_command:
         description: Optional caller test command; defaults to pytest when tests/ contains pytest files.
         type: string
@@ -243,6 +247,16 @@ jobs:
         if: ${{ inputs.repository_test_command != '' || hashFiles('tests/**/test_*.py', 'tests/**/*_test.py') != '' }}
         with:
           python-version: "3.14"
+      # The collections need the caller's Ansible first: the runner image's own
+      # Ansible bundles collections and would report them as installed.
+      - name: Install the caller's Python requirements
+        if: ${{ inputs.repository_test_requirements != '' }}
+        env:
+          REQUIREMENTS: ${{ inputs.repository_test_requirements }}
+        run: python -m pip install --disable-pip-version-check -r "$REQUIREMENTS"
+      - name: Install the caller's collections
+        if: ${{ inputs.repository_test_requirements != '' }}
+        uses: JacobPEvans/.github/.github/actions/ansible-collections@v1
       - name: Run caller test command
         if: ${{ inputs.repository_test_command != '' }}
         env:
