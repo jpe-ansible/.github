@@ -685,9 +685,35 @@ jobs:
           key: ${{ inputs.galaxy_cache_prefix }}${{ runner.os }}-${{ hashFiles('requirements.yml') }}-${{ steps.galaxy-revisions.outputs.hash }}
           restore-keys: ${{ inputs.galaxy_cache_prefix }}${{ runner.os }}-${{ hashFiles('requirements.yml') }}
 
-      # Runs on every run. The contracts tag moves without a new version, so its
-      # cached copy is dropped first.
-      - name: Install Ansible Galaxy requirements
+      - name: Clear Ansible Galaxy cache entries that need a refresh
+        env:
+          GALAXY_CACHE_HIT: ${{ steps.galaxy-cache.outputs.cache-hit }}
+          GALAXY_INSTALL_MODE: ${{ inputs.galaxy_install_mode }}
+          GALAXY_FORCE_INSTALL: ${{ inputs.galaxy_force_install }}
+        run: |
+          set -euo pipefail
+          [[ "$GALAXY_CACHE_HIT" == true ]] || rm -rf "$ANSIBLE_COLLECTIONS_PATH/ansible_collections"/{dryvist,jacobpevans,jpe_ansible}
+          if [[ "$GALAXY_INSTALL_MODE" == "repo_script" || "$GALAXY_FORCE_INSTALL" == "true" || ! -f requirements.yml ]]; then
+            rm -rf "$ANSIBLE_COLLECTIONS_PATH/ansible_collections/dryvist/homelab"
+          fi
+
+      # The shared action refreshes the moving contracts tag and uses Galaxy,
+      # cached copies, then the pinned Git sources.
+      - name: Install Ansible Galaxy collections
+        if: >-
+          ${{ inputs.galaxy_install_mode == 'collections_only'
+          || (inputs.galaxy_install_mode == 'requirements'
+          && inputs.galaxy_force_install == false
+          && hashFiles('requirements.yml') != '') }}
+        uses: JacobPEvans/.github/.github/actions/ansible-collections@v1
+        with:
+          retry_attempts: ${{ inputs.galaxy_retry_attempts }}
+          retry_wait_seconds: ${{ inputs.galaxy_retry_wait_seconds || 10 }}
+          timeout_minutes: ${{ inputs.galaxy_step_timeout_minutes }}
+          server_timeout_seconds: ${{ inputs.galaxy_server_timeout_seconds }}
+
+      - name: Install Ansible Galaxy roles or caller requirements
+        if: ${{ inputs.galaxy_install_mode != 'collections_only' }}
         uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
         with:
           max_attempts: ${{ inputs.galaxy_retry_attempts }}
@@ -698,28 +724,17 @@ jobs:
             if [[ "$GALAXY_SERVER_TIMEOUT_SECONDS" -gt 0 ]]; then
               export ANSIBLE_GALAXY_SERVER_TIMEOUT="$GALAXY_SERVER_TIMEOUT_SECONDS"
             fi
-            [[ "$GALAXY_CACHE_HIT" == true ]] || rm -rf "$ANSIBLE_COLLECTIONS_PATH/ansible_collections"/{dryvist,jacobpevans,jpe_ansible}
-            rm -rf "$ANSIBLE_COLLECTIONS_PATH/ansible_collections/dryvist/homelab"
-            offline() { ansible-galaxy collection install -r requirements.yml --offline; }
-            # When Galaxy does not answer: the cached copies, else the source repositories.
-            without_galaxy() {
-              offline || { curl -fsSL "$GALAXY_SOURCES" -o "$RUNNER_TEMP/galaxy-sources.yml" &&
-                ansible-galaxy collection install -r "$RUNNER_TEMP/galaxy-sources.yml" && offline; }
-            }
             case "$GALAXY_INSTALL_MODE" in
               requirements)
                 if [[ -f requirements.yml ]]; then
                   if [[ "$GALAXY_FORCE_INSTALL" == true ]]; then
                     ansible-galaxy install -r requirements.yml --force
-                  elif ! ansible-galaxy install -r requirements.yml; then
-                    without_galaxy && ansible-galaxy role install -r requirements.yml
+                  else
+                    ansible-galaxy role install -r requirements.yml
                   fi
                 else
                   echo "::notice::no requirements.yml, nothing to install"
                 fi
-                ;;
-              collections_only)
-                ansible-galaxy collection install -r requirements.yml || without_galaxy
                 ;;
               repo_script)
                 python3 "$GALAXY_INSTALL_SCRIPT"
@@ -733,9 +748,6 @@ jobs:
           GALAXY_INSTALL_MODE: ${{ inputs.galaxy_install_mode }}
           GALAXY_INSTALL_SCRIPT: ${{ inputs.galaxy_install_script }}
           GALAXY_FORCE_INSTALL: ${{ inputs.galaxy_force_install }}
-          GALAXY_CACHE_HIT: ${{ steps.galaxy-cache.outputs.cache-hit }}
-          GALAXY_SOURCES: >-
-            https://raw.githubusercontent.com/jpe-ansible/.github/${{ job.workflow_sha }}/.github/galaxy-sources.yml
           GALAXY_SERVER_TIMEOUT_SECONDS: ${{ inputs.galaxy_server_timeout_seconds }}
 
       - name: Install Nix for selected scenarios
