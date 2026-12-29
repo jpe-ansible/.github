@@ -4,26 +4,45 @@ Repository index for the jpe-ansible GitHub organization.
 
 ## Repositories
 
-- [ansible-ai-agents](https://github.com/jpe-ansible/ansible-ai-agents): Ansible collection: defines AI agent roster contracts and reusable Hermes runtime roles.
-- [ansible-collection-ai-apps](https://github.com/jpe-ansible/ansible-collection-ai-apps): Ansible collection: provides self-hosted AI application services.
-- [ansible-collection-hermes](https://github.com/jpe-ansible/ansible-collection-hermes): Ansible collection that deploys the Hermes agent, its web UI container and the Fabric watchdog
-- [ansible-collection-llm-router](https://github.com/jpe-ansible/ansible-collection-llm-router): Ansible collection: configures an LLM router and its cache.
-- [ansible-collection-llm-serving](https://github.com/jpe-ansible/ansible-collection-llm-serving): Ansible collection: configures GPU and CPU model serving.
-- [ansible-collection-ci](https://github.com/jpe-ansible/ansible-collection-ci): Ansible collection: provides roles for CI runners, agent sandboxes, and build caches.
-- [ansible-secrets-management](https://github.com/jpe-ansible/ansible-secrets-management): Ansible collection: manages OpenBao secrets, policies, and automated credential rotation.
-- [ansible-collection-apps](https://github.com/jpe-ansible/ansible-collection-apps): Ansible collection: provides self-hosted collaboration and dashboard apps.
-- [ansible-collection-homebox](https://github.com/jpe-ansible/ansible-collection-homebox): Ansible collection that installs and configures the Homebox inventory app
-- [ansible-collection-observability](https://github.com/jpe-ansible/ansible-collection-observability): Ansible collection: configures metrics, logs, and status services.
+- [ansible-collection-proxmox](https://github.com/jpe-ansible/ansible-collection-proxmox): Ansible collection that configures, checks and upgrades Proxmox VE nodes
 - [ansible-collection-platform](https://github.com/jpe-ansible/ansible-collection-platform): Ansible collection: configures base platform services.
 - [ansible-nautobot](https://github.com/jpe-ansible/ansible-nautobot): Ansible collection: manages Nautobot servers, data synchronization, preflight checks, and drift reporting.
-- [homelab-contracts](https://github.com/jpe-ansible/homelab-contracts): Versioned JSON Schemas and tools to validate homelab inventory contracts.
-- [ansible-productivity-apps](https://github.com/jpe-ansible/ansible-productivity-apps): Ansible playbooks: configure productivity apps from declared settings.
-- [ansible-collection-home-assistant](https://github.com/jpe-ansible/ansible-collection-home-assistant): Ansible collection that deploys Home Assistant Container and its companion services
-- [ansible-collection-twenty](https://github.com/jpe-ansible/ansible-collection-twenty): Ansible collection that installs and configures Twenty CRM
-- [ansible-homelab-apps](https://github.com/jpe-ansible/ansible-homelab-apps): Ansible configuration for homelab applications, consuming the published inventory
-- [ansible-smarthome](https://github.com/jpe-ansible/ansible-smarthome): Ansible configuration for the home-automation services, consuming the published inventory
-- [ansible-splunk](https://github.com/jpe-ansible/ansible-splunk): Ansible role for deploying and configuring Splunk Enterprise - includes HEC input, indexes, apps, and multi-disk storage with Doppler secrets integration
-- [ansible-youtrack](https://github.com/jpe-ansible/ansible-youtrack): Ansible collection for YouTrack configuration
-- [tofu-semaphore](https://github.com/jpe-ansible/tofu-semaphore): OpenTofu for the Semaphore UI object graph: projects, repositories, inventories, environments, templates, schedules and views.
-- [.agents](https://github.com/jpe-ansible/.agents): Agent skills and plugins for managing Ansible automation repositories.
+- [ansible-networking](https://github.com/jpe-ansible/ansible-networking): Ansible configuration for homelab networking services, consuming the published inventory
+- [ansible-secrets-management](https://github.com/jpe-ansible/ansible-secrets-management): Ansible collection: manages OpenBao secrets, policies, and automated credential rotation.
+- [ansible-collection-qdrant](https://github.com/jpe-ansible/ansible-collection-qdrant): Ansible collection that installs and configures the Qdrant vector database
+- [ansible-database](https://github.com/jpe-ansible/ansible-database): Ansible configuration for homelab databases, consuming the published inventory
+- [ansible-collection-storage](https://github.com/jpe-ansible/ansible-collection-storage): Ansible collection for ZFS pools, snapshots, replication, network shares and Proxmox VE backup jobs
+- [ansible-storage](https://github.com/jpe-ansible/ansible-storage): Ansible configuration for homelab object storage and backups, consuming the published inventory
 - [.github](https://github.com/jpe-ansible/.github): Organization profile and community defaults for Ansible automation projects.
+- [ansible-cicd](https://github.com/jpe-ansible/ansible-cicd): Ansible configuration for homelab CI/CD services, consuming the published inventory
+- [ansible-collection-ci](https://github.com/jpe-ansible/ansible-collection-ci): Ansible collection: provides roles for CI runners, agent sandboxes, and build caches.
+- [homelab-contracts](https://github.com/jpe-ansible/homelab-contracts): Versioned JSON Schemas and tools to validate homelab inventory contracts.
+- [ansible-collection-observability](https://github.com/jpe-ansible/ansible-collection-observability): Ansible collection: configures metrics, logs, and status services.
+- [ansible-observability](https://github.com/jpe-ansible/ansible-observability): Ansible configuration for homelab observability services, consuming the published inventory
+- [ansible-splunk](https://github.com/jpe-ansible/ansible-splunk): Ansible role for deploying and configuring Splunk Enterprise - includes HEC input, indexes, apps, and multi-disk storage with Doppler secrets integration
+- [ansible-collection-apps](https://github.com/jpe-ansible/ansible-collection-apps): Ansible collection: provides self-hosted collaboration and dashboard apps.
+- [ansible-collection-homebox](https://github.com/jpe-ansible/ansible-collection-homebox): Ansible collection that installs and configures the Homebox inventory app
+- [ansible-productivity](https://github.com/jpe-ansible/ansible-productivity): Ansible playbooks: configure productivity apps from declared settings.
+- [ansible-youtrack](https://github.com/jpe-ansible/ansible-youtrack): Ansible collection for YouTrack configuration
+- [ansible-collection-llm-router](https://github.com/jpe-ansible/ansible-collection-llm-router): Ansible collection: configures an LLM router and its cache.
+- [ansible-collection-llm-serving](https://github.com/jpe-ansible/ansible-collection-llm-serving): Ansible collection: configures GPU and CPU model serving.
+- [ansible-llm](https://github.com/jpe-ansible/ansible-llm): Ansible configuration for homelab model serving and routing, consuming the published inventory
+- [ansible-ai-agents](https://github.com/jpe-ansible/ansible-ai-agents): Ansible collection: defines AI agent roster contracts and reusable Hermes runtime roles.
+- [ansible-collection-hermes](https://github.com/jpe-ansible/ansible-collection-hermes): Ansible collection that deploys the Hermes agent, its web UI container and the Fabric watchdog
+- [ansible-hermes](https://github.com/jpe-ansible/ansible-hermes): Ansible configuration for the homelab Hermes agents, consuming the published inventory
+- [agent-skills](https://github.com/jpe-ansible/agent-skills): Agent skills for Ansible roles, collections, Molecule tests and Semaphore runs, for Claude Code and Codex.
+- [ansible-agents](https://github.com/jpe-ansible/ansible-agents): Ansible configuration for homelab coding agents and their sandboxes, consuming the published inventory
+- [ansible-collection-agent-sandbox](https://github.com/jpe-ansible/ansible-collection-agent-sandbox): Ansible collection that installs and configures the agent sandbox host.
+- [ansible-collection-hatchet](https://github.com/jpe-ansible/ansible-collection-hatchet): Ansible collection that installs and configures the Hatchet workflow engine.
+- [ansible-collection-openhands](https://github.com/jpe-ansible/ansible-collection-openhands): Ansible collection that installs and configures OpenHands.
+- [ansible-automation](https://github.com/jpe-ansible/ansible-automation): Ansible configuration for homelab workflow automation: Dify, Langflow, LangGraph, n8n and their helpers
+- [ansible-collection-ai-apps](https://github.com/jpe-ansible/ansible-collection-ai-apps): Ansible collection: provides self-hosted AI application services.
+- [ansible-collection-audiobookshelf](https://github.com/jpe-ansible/ansible-collection-audiobookshelf): Ansible collection that installs and configures the Audiobookshelf audiobook and podcast server
+- [ansible-collection-home-assistant](https://github.com/jpe-ansible/ansible-collection-home-assistant): Ansible collection that deploys Home Assistant Container and its companion services
+- [ansible-smarthome](https://github.com/jpe-ansible/ansible-smarthome): Ansible configuration for the home-automation services, consuming the published inventory
+- [ansible-business](https://github.com/jpe-ansible/ansible-business): Ansible configuration for homelab business applications, consuming the published inventory
+- [ansible-collection-ai-trader](https://github.com/jpe-ansible/ansible-collection-ai-trader): Ansible collection that installs and configures AI-Trader
+- [ansible-collection-twenty](https://github.com/jpe-ansible/ansible-collection-twenty): Ansible collection that installs and configures Twenty CRM
+- [ansible-workstation](https://github.com/jpe-ansible/ansible-workstation): Ansible configuration for homelab workstations, consuming the published inventory
+- [ansible-homelab-ai](https://github.com/jpe-ansible/ansible-homelab-ai): Ansible configuration for homelab AI services, consuming the published inventory.
+- [tofu-semaphore](https://github.com/jpe-ansible/tofu-semaphore): OpenTofu for the Semaphore UI object graph: projects, repositories, inventories, environments, templates, schedules and views.
