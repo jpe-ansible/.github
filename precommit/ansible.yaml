@@ -9,10 +9,11 @@ repos:
       - id: ansible-lint
         name: ansible-lint (first run `ansible-galaxy install -r requirements.yml`)
         # A push lints the pushed files, CI the whole repository. Git sets GIT_DIR for a hook in a linked
-        # worktree, and ansible-lint would then list the wrong files.
+        # worktree, and ansible-lint would then list the wrong files. PYTHONPATH points to the packages of
+        # another Python.
         entry: >-
           sh -c 'test -e .ansible-lint || exit 0; test -z "$CI" || set --;
-          exec env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE python3 -m ansiblelint "$@"' --
+          exec env -u PYTHONPATH -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE python3 -m ansiblelint "$@"' --
         language_version: default
         files: \.ya?ml$
         pass_filenames: true
