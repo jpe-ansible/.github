@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.1](https://github.com/jpe-ansible/.github/compare/v0.11.0...v0.11.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **precommit:** keep the dev shell's Python path out of ansible-lint ([#101](https://github.com/jpe-ansible/.github/issues/101)) ([3aabc57](https://github.com/jpe-ansible/.github/commit/3aabc573200400048d35fcb377a7c6be70f5af4c))
+
 ## [0.11.0](https://github.com/jpe-ansible/.github/compare/v0.10.0...v0.11.0) (2026-12-27)
 
 
